@@ -1,0 +1,37 @@
+package io.github.cynnyr21.gymbookingapi.infrastructure;
+
+import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class GymClassRepositoryInMemoryTest {
+    private static final String NAME = "Morning Yoga";
+    private static final String COACH = "Sarah";
+    private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 15, 9, 0);
+    private static final Capacity CAPACITY = new Capacity(12);
+    private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 14, 9, 0);
+    private GymClass gymClass;
+    private GymClassRepositoryInMemory repository;
+
+    @BeforeEach
+    void setUp() {
+        repository = new GymClassRepositoryInMemory();
+        gymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+    }
+
+    @Test
+    void whenSaveGymClass_thenCanBeFoundById() {
+        repository.save(gymClass);
+        GymClassId id = gymClass.getId();
+
+        GymClass saved = repository.findById(id);
+
+        assertEquals(gymClass, saved);
+    }
+}
