@@ -1,0 +1,40 @@
+package io.github.cynnyr21.gymbookingapi.api.exception;
+
+import io.github.cynnyr21.gymbookingapi.api.dto.ApiErrorResponse;
+import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.InvalidCapacityException;
+import io.github.cynnyr21.gymbookingapi.domain.InvalidGymClassIdException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler({InvalidCapacityException.class, InvalidGymClassIdException.class, InvalidStartTimeException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<ApiErrorResponse> handleInvalidRequestException(RuntimeException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("INVALID_REQUEST", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("INVALID_REQUEST", "One or more fields are missing or invalid.");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(ClassInThePastException.class)
+    public ResponseEntity<ApiErrorResponse> handleClassInThePastException(ClassInThePastException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("CLASS_IN_THE_PAST", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception) {
+        ApiErrorResponse error = new ApiErrorResponse("INTERNAL_ERROR", "An unexpected error occurred.");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+}

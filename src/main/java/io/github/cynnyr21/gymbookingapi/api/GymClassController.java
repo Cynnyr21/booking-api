@@ -6,6 +6,7 @@ import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,7 +27,7 @@ public class GymClassController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateGymClassResponse> createGymClass(@RequestBody CreateGymClassRequest request) {
+    public ResponseEntity<CreateGymClassResponse> createGymClass(@Valid  @RequestBody CreateGymClassRequest request) {
         CreateGymClassCommand command = gymClassAssembler.toCommand(request);
         GymClassId id = gymClassService.createGymClass(command);
         CreateGymClassResponse response = gymClassAssembler.toCreateGymClassResponse(id);
