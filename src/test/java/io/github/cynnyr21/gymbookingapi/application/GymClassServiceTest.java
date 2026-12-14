@@ -1,0 +1,56 @@
+package io.github.cynnyr21.gymbookingapi.application;
+
+import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
+class GymClassServiceTest {
+    private static final Instant INSTANT = Instant.parse("2027-01-15T09:00:00Z");
+    private static final Clock CLOCK = Clock.fixed(INSTANT, ZoneOffset.UTC);
+    private static final String NAME = "Morning Yoga";
+    private static final String COACH = "Sarah";
+    private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
+    private static final Capacity CAPACITY = new Capacity(12);
+    @Mock private GymClassRepository gymClassRepository;
+
+    private GymClassService gymClassService;
+
+    @BeforeEach
+    void setUp() {
+        gymClassService = new GymClassService(gymClassRepository, CLOCK);
+    }
+
+    @Test
+    void whenCreateGymClass_thenSavesItInRepository() {
+        gymClassService.createGymClass(NAME, COACH, START_TIME, CAPACITY);
+
+        verify(gymClassRepository).save(any(GymClass.class));
+    }
+
+    @Test
+    void whenCreateGymClass_thenReturnsIdOfSavedGymClass() {
+        GymClassId id = gymClassService.createGymClass(NAME, COACH, START_TIME, CAPACITY);
+
+        ArgumentCaptor<GymClass> captor = ArgumentCaptor.forClass(GymClass.class);
+        verify(gymClassRepository).save(captor.capture());
+        GymClass saved = captor.getValue();
+        assertEquals(saved.getId(), id);
+    }
+}

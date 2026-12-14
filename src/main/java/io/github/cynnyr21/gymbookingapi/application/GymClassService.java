@@ -1,0 +1,25 @@
+package io.github.cynnyr21.gymbookingapi.application;
+
+import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+public class GymClassService {
+    private final GymClassRepository gymClassRepository;
+    private final Clock clock;
+
+    public GymClassService(GymClassRepository gymClassRepository, Clock clock) {
+        this.gymClassRepository = gymClassRepository;
+        this.clock = clock;
+    }
+
+    public GymClassId createGymClass(String name, String coach, LocalDateTime startTime, Capacity capacity) {
+        GymClass gymClass = GymClass.create(name, coach, startTime, capacity, LocalDateTime.now(clock));
+        gymClassRepository.save(gymClass);
+        return gymClass.getId();
+    }
+}

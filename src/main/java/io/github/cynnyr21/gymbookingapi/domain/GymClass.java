@@ -23,4 +23,8 @@ public class GymClass {
         }
         return new GymClass(GymClassId.generate(), name, coach, startTime, capacity);
     }
+
+    public GymClassId getId() {
+        return id;
+    }
 }
