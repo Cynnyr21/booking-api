@@ -17,8 +17,8 @@ public class GymClassService {
         this.clock = clock;
     }
 
-    public GymClassId createGymClass(String name, String coach, LocalDateTime startTime, Capacity capacity) {
-        GymClass gymClass = GymClass.create(name, coach, startTime, capacity, LocalDateTime.now(clock));
+    public GymClassId createGymClass(CreateGymClassCommand command) {
+        GymClass gymClass = GymClass.create(command.name(), command.coach(), command.startTime(), command.capacity(), LocalDateTime.now(clock));
         gymClassRepository.save(gymClass);
         return gymClass.getId();
     }

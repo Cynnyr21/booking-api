@@ -28,6 +28,7 @@ class GymClassServiceTest {
     private static final String COACH = "Sarah";
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
     private static final Capacity CAPACITY = new Capacity(12);
+    private static final CreateGymClassCommand COMMAND = new CreateGymClassCommand(NAME, COACH, START_TIME, CAPACITY);
     @Mock private GymClassRepository gymClassRepository;
 
     private GymClassService gymClassService;
@@ -39,14 +40,14 @@ class GymClassServiceTest {
 
     @Test
     void whenCreateGymClass_thenSavesItInRepository() {
-        gymClassService.createGymClass(NAME, COACH, START_TIME, CAPACITY);
+        gymClassService.createGymClass(COMMAND);
 
         verify(gymClassRepository).save(any(GymClass.class));
     }
 
     @Test
     void whenCreateGymClass_thenReturnsIdOfSavedGymClass() {
-        GymClassId id = gymClassService.createGymClass(NAME, COACH, START_TIME, CAPACITY);
+        GymClassId id = gymClassService.createGymClass(COMMAND);
 
         ArgumentCaptor<GymClass> captor = ArgumentCaptor.forClass(GymClass.class);
         verify(gymClassRepository).save(captor.capture());
