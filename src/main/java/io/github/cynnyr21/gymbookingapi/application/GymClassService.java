@@ -4,10 +4,12 @@ import io.github.cynnyr21.gymbookingapi.domain.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
+import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 
+@Service
 public class GymClassService {
     private final GymClassRepository gymClassRepository;
     private final Clock clock;

@@ -14,4 +14,8 @@ public record GymClassId(UUID value) {
             throw new InvalidGymClassIdException(value);
         }
     }
+
+    public String asString() {
+        return value.toString();
+    }
 }
