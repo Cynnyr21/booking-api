@@ -1,6 +1,5 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
-import io.github.cynnyr21.gymbookingapi.domain.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
@@ -23,5 +22,9 @@ public class GymClassService {
         GymClass gymClass = GymClass.create(command.name(), command.coach(), command.startTime(), command.capacity(), LocalDateTime.now(clock));
         gymClassRepository.save(gymClass);
         return gymClass.getId();
+    }
+
+    public GymClass getGymClass(GymClassId id) {
+        return gymClassRepository.findById(id);
     }
 }
