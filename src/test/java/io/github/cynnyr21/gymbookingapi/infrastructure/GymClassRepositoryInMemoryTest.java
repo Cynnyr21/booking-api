@@ -3,12 +3,14 @@ package io.github.cynnyr21.gymbookingapi.infrastructure;
 import io.github.cynnyr21.gymbookingapi.domain.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GymClassRepositoryInMemoryTest {
     private static final String NAME = "Morning Yoga";
@@ -16,6 +18,7 @@ class GymClassRepositoryInMemoryTest {
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 15, 9, 0);
     private static final Capacity CAPACITY = new Capacity(12);
     private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 14, 9, 0);
+    private static final GymClassId UNKNOWN_ID = GymClassId.generate();
     private GymClass gymClass;
     private GymClassRepositoryInMemory repository;
 
@@ -33,5 +36,10 @@ class GymClassRepositoryInMemoryTest {
         GymClass saved = repository.findById(id);
 
         assertEquals(gymClass, saved);
+    }
+
+    @Test
+    void whenFindByUnknownId_thenThrowsGymClassNotFoundException() {
+        assertThrows(GymClassNotFoundException.class, () -> repository.findById(UNKNOWN_ID));
     }
 }
