@@ -34,4 +34,24 @@ public class GymClass {
     public int spotsLeft() {
         return capacity.value();
     }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public String getCoach() {
+        return coach;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Capacity getCapacity() {
+        return capacity;
+    }
+
+    public List<Email> getMembers() {
+        return List.copyOf(members);
+    }
 }
