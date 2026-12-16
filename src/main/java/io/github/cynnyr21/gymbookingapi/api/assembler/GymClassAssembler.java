@@ -2,14 +2,19 @@ package io.github.cynnyr21.gymbookingapi.api.assembler;
 
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.GymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.Email;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class GymClassAssembler {
@@ -23,6 +28,27 @@ public class GymClassAssembler {
 
     public CreateGymClassResponse toCreateGymClassResponse(GymClassId id) {
         return new CreateGymClassResponse(id.asString());
+    }
+
+    public GymClassResponse toGymClassResponse(GymClass gymClass) {
+        List<String> emails = toEmails(gymClass.getMembers());
+
+        return new GymClassResponse(
+                gymClass.getId().asString(),
+                gymClass.getName(),
+                gymClass.getCoach(),
+                gymClass.getStartTime().toString(),
+                gymClass.getCapacity().value(),
+                gymClass.spotsLeft(),
+                emails);
+    }
+
+    private List<String> toEmails(List<Email> members) {
+        List<String> emails = new ArrayList<>();
+        for (Email email : members) {
+            emails.add(email.value());
+        }
+        return emails;
     }
 
     private LocalDateTime parseStartTime(String value) {

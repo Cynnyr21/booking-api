@@ -2,6 +2,7 @@ package io.github.cynnyr21.gymbookingapi.infrastructure;
 
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,6 +20,10 @@ public class GymClassRepositoryInMemory implements GymClassRepository {
 
     @Override
     public GymClass findById(GymClassId id) {
-        return gymClasses.get(id);
+        GymClass gymClass = gymClasses.get(id);
+        if (gymClass == null) {
+            throw new GymClassNotFoundException(id);
+        }
+        return gymClass;
     }
 }

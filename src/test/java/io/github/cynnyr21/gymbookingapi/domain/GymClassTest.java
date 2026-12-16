@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GymClassTest {
@@ -18,11 +19,18 @@ class GymClassTest {
 
     @Test
     void whenCreateWithStartTimeInThePast_thenThrowsClassInThePastException() {
-        assertThrows(ClassInThePastException.class, () -> GymClass.create(NAME, COACH, START_TIME_IN_THE_PAST, CAPACITY, NOW) );
+        assertThrows(ClassInThePastException.class, () -> GymClass.create(NAME, COACH, START_TIME_IN_THE_PAST, CAPACITY, NOW));
     }
 
     @Test
     void whenCreateWithValidStartTime_thenIsCreated() {
         assertDoesNotThrow(() -> GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW));
+    }
+
+    @Test
+    void whenNoMembersBooked_thenSpotsLeftEqualsCapacity() {
+        GymClass gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
+
+        assertEquals(CAPACITY.value(), gymClass.spotsLeft());
     }
 }

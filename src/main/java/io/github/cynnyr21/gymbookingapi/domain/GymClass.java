@@ -1,6 +1,8 @@
 package io.github.cynnyr21.gymbookingapi.domain;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GymClass {
     private final GymClassId id;
@@ -8,6 +10,7 @@ public class GymClass {
     private final String coach;
     private final LocalDateTime startTime;
     private final Capacity capacity;
+    private final List<Email> members = new ArrayList<>();
 
     GymClass(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity) {
         this.id = id;
@@ -26,5 +29,29 @@ public class GymClass {
 
     public GymClassId getId() {
         return id;
+    }
+
+    public int spotsLeft() {
+        return capacity.value();
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public String getCoach() {
+        return coach;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Capacity getCapacity() {
+        return capacity;
+    }
+
+    public List<Email> getMembers() {
+        return List.copyOf(members);
     }
 }

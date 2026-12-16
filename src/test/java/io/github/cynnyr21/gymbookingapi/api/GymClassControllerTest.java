@@ -2,8 +2,12 @@ package io.github.cynnyr21.gymbookingapi.api;
 
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
+import io.github.cynnyr21.gymbookingapi.domain.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -12,8 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,12 +46,27 @@ class GymClassControllerTest {
     private static final String REQUEST_WITH_MALFORMED_JSON = """
             {"name"
             """;
+    private static final String NAME = "Morning Yoga";
+    private static final String COACH = "Sarah";
+    private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
+    private static final int EXPECTED_SPOTS_LEFT = 12;
+    private static final Capacity CAPACITY = new Capacity(12);
+    private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 15, 9, 0);
+    private static final String EXPECTED_START_TIME = "2027-01-16T09:00";
+    private static final GymClassId UNKNOWN_ID = GymClassId.fromString("3b9e6c1d-8f2a-4e7b-a5d4-0c1f9e2b7a63");
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
     private GymClassService gymClassService;
+
+    private GymClass gymClass;
+
+    @BeforeEach
+    void setUp() {
+        gymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+    }
 
     @Test
     void whenCreateValidGymClass_thenReturns201WithLocationAndId() throws Exception {
@@ -103,5 +125,36 @@ class GymClassControllerTest {
                         .content(VALID_REQUEST))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("CLASS_IN_THE_PAST"));
+    }
+
+    @Test
+    void whenGetExistingGymClass_thenReturns200AndGymClassResponse() throws Exception {
+        when(gymClassService.getGymClass(gymClass.getId())).thenReturn(gymClass);
+
+        mockMvc.perform(get("/classes/" + gymClass.getId().asString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(gymClass.getId().asString()))
+                .andExpect(jsonPath("$.name").value(NAME))
+                .andExpect(jsonPath("$.coach").value(COACH))
+                .andExpect(jsonPath("$.startTime").value(EXPECTED_START_TIME))
+                .andExpect(jsonPath("$.capacity").value(CAPACITY.value()))
+                .andExpect(jsonPath("$.spotsLeft").value(EXPECTED_SPOTS_LEFT))
+                .andExpect(jsonPath("$.members").isEmpty());
+    }
+
+    @Test
+    void whenGetUnknownGymClass_thenReturns404ClassNotFound() throws Exception {
+        when(gymClassService.getGymClass(UNKNOWN_ID)).thenThrow(GymClassNotFoundException.class);
+
+        mockMvc.perform(get("/classes/" + UNKNOWN_ID.asString()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CLASS_NOT_FOUND"));
+    }
+
+    @Test
+    void whenGetGymClassWithInvalidId_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(get("/classes/123"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }
 }

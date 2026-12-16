@@ -3,11 +3,15 @@ package io.github.cynnyr21.gymbookingapi.api;
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.GymClassResponse;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
+import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,5 +38,13 @@ public class GymClassController {
 
         URI location = URI.create("/classes/" + id.asString());
         return ResponseEntity.created(location).body(response);
+    }
+
+    @GetMapping("/{classId}")
+    public ResponseEntity<GymClassResponse> getGymClass(@PathVariable String classId) {
+        GymClassId id = GymClassId.fromString(classId);
+        GymClass gymClass = gymClassService.getGymClass(id);
+        GymClassResponse response = gymClassAssembler.toGymClassResponse(gymClass);
+        return ResponseEntity.ok(response);
     }
 }

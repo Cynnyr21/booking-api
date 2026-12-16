@@ -19,6 +19,7 @@ import java.time.ZoneOffset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GymClassServiceTest {
@@ -29,13 +30,16 @@ class GymClassServiceTest {
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
     private static final Capacity CAPACITY = new Capacity(12);
     private static final CreateGymClassCommand COMMAND = new CreateGymClassCommand(NAME, COACH, START_TIME, CAPACITY);
+    private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 15, 9, 0);
     @Mock private GymClassRepository gymClassRepository;
 
     private GymClassService gymClassService;
+    private GymClass gymClass;
 
     @BeforeEach
     void setUp() {
         gymClassService = new GymClassService(gymClassRepository, CLOCK);
+        gymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
     }
 
     @Test
@@ -53,5 +57,14 @@ class GymClassServiceTest {
         verify(gymClassRepository).save(captor.capture());
         GymClass saved = captor.getValue();
         assertEquals(saved.getId(), id);
+    }
+
+    @Test
+    void whenGetExistingGymClass_thenReturnsIt() {
+        when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+
+        GymClass gymClassFound = gymClassService.getGymClass(gymClass.getId());
+
+        assertEquals(gymClass, gymClassFound);
     }
 }

@@ -2,6 +2,7 @@ package io.github.cynnyr21.gymbookingapi.api.exception;
 
 import io.github.cynnyr21.gymbookingapi.api.dto.ApiErrorResponse;
 import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.InvalidCapacityException;
 import io.github.cynnyr21.gymbookingapi.domain.InvalidGymClassIdException;
 import org.springframework.http.HttpStatus;
@@ -36,5 +37,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception) {
         ApiErrorResponse error = new ApiErrorResponse("INTERNAL_ERROR", "An unexpected error occurred.");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    @ExceptionHandler(GymClassNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGymClassNotFoundException(GymClassNotFoundException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("CLASS_NOT_FOUND", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 }
