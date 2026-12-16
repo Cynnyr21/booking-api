@@ -1,2 +1,119 @@
-# booking-api
-REST API for managing appointments, built with Java and Spring Boot using TDD.
+# Gym Booking API
+
+REST API that lets a gym create group classes (yoga, spinning, boxing…) and lets members book a spot, without ever overbooking a class.
+
+The project is built iteratively with test-driven development (TDD) and a hexagonal architecture.
+
+## Tech stack
+
+- Java 21
+- Spring Boot 4.2 (Web MVC, Validation)
+- Maven (wrapper included)
+- JUnit 5, Mockito, MockMvc
+
+## Architecture
+
+```
+src/main/java/io/github/cynnyr21/gymbookingapi
+├── api
+│ ├── assembler
+│ ├── dto
+│ └── exception
+├── application
+├── configuration
+├── domain
+└── infrastructure
+```
+
+- The **domain** has no dependency on Spring or on the web layer.
+- The **application** layer orchestrates the use cases.
+- The **api** layer converts HTTP requests into domain types and maps exceptions to HTTP errors.
+- The **infrastructure** layer implements the repository defined by the domain.
+
+## Getting started
+
+**Requirements:** Java 21 or later.
+
+Run the application:
+
+```bash
+./mvnw spring-boot:run
+```
+
+The API is available at `http://localhost:8080`.
+
+Run the tests:
+
+```bash
+./mvnw clean install
+```
+
+> Data is stored in memory: it is reset every time the application restarts.
+
+## Endpoints
+
+| Method | Path | Description | Success |
+|---|---|---|---|
+| `POST` | `/classes` | Create a class | `201 Created` + `Location` header |
+| `GET` | `/classes/{classId}` | Get one class | `200 OK` |
+
+### Create a class
+
+```bash
+curl -i -X POST http://localhost:8080/classes \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Morning Yoga","coach":"Sarah","startTime":"2027-01-15T09:00","capacity":12}'
+```
+
+Response:
+
+```json
+{ "id": "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d" }
+```
+
+### Get a class
+
+```bash
+curl -i http://localhost:8080/classes/7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d
+```
+
+Response:
+
+```json
+{
+  "id": "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d",
+  "name": "Morning Yoga",
+  "coach": "Sarah",
+  "startTime": "2027-01-15T09:00",
+  "capacity": 12,
+  "spotsLeft": 12,
+  "members": []
+}
+```
+
+### Errors
+
+Every error returns the same format:
+
+```json
+{ "error": "CLASS_NOT_FOUND", "description": "Gym class not found: 7f3c2a10-..." }
+```
+
+| Situation | Status | `error` |
+|---|---|---|
+| Missing or invalid field, malformed JSON, invalid id | `400` | `INVALID_REQUEST` |
+| Class start time in the past | `400` | `CLASS_IN_THE_PAST` |
+| Class does not exist | `404` | `CLASS_NOT_FOUND` |
+
+## Roadmap
+
+- [x] Create a class
+- [x] Get a class
+- [ ] List upcoming classes
+- [ ] Book a spot
+- [ ] Cancel a booking
+- [ ] Persist data in a database
+
+## License
+
+This project is licensed under the MIT License.
