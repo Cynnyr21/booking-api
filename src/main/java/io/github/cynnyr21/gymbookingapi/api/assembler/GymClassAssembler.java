@@ -3,6 +3,7 @@ package io.github.cynnyr21.gymbookingapi.api.assembler;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.GymClassResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.GymClassSummaryResponse;
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.domain.Capacity;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class GymClassAssembler {
@@ -41,6 +43,19 @@ public class GymClassAssembler {
                 gymClass.getCapacity().value(),
                 gymClass.spotsLeft(),
                 emails);
+    }
+
+    public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClass> gymClasses) {
+        return gymClasses.stream().map(this::toGymClassSummaryResponse).toList();
+    }
+
+    private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
+        return new GymClassSummaryResponse(gymClass.getId().asString(),
+                gymClass.getName(),
+                gymClass.getCoach(),
+                gymClass.getStartTime().toString(),
+                gymClass.getCapacity().value(),
+                gymClass.spotsLeft());
     }
 
     private List<String> toEmails(List<Email> members) {

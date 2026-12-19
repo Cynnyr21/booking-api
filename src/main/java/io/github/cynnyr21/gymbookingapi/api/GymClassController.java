@@ -4,6 +4,7 @@ import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.GymClassResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.GymClassSummaryResponse;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/classes")
@@ -46,5 +48,12 @@ public class GymClassController {
         GymClass gymClass = gymClassService.getGymClass(id);
         GymClassResponse response = gymClassAssembler.toGymClassResponse(gymClass);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GymClassSummaryResponse>> getUpcomingGymClasses() {
+        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+        List<GymClassSummaryResponse> responses = gymClassAssembler.toGymClassSummaryResponses(upcomingClasses);
+        return ResponseEntity.ok(responses);
     }
 }
