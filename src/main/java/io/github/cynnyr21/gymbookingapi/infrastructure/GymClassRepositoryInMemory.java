@@ -6,7 +6,9 @@ import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Repository
@@ -25,5 +27,10 @@ public class GymClassRepositoryInMemory implements GymClassRepository {
             throw new GymClassNotFoundException(id);
         }
         return gymClass;
+    }
+
+    @Override
+    public List<GymClass> findAll() {
+        return new ArrayList<>(gymClasses.values());
     }
 }

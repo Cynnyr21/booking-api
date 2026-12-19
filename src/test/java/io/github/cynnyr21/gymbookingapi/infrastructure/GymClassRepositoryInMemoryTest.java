@@ -8,9 +8,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GymClassRepositoryInMemoryTest {
     private static final String NAME = "Morning Yoga";
@@ -41,5 +44,21 @@ class GymClassRepositoryInMemoryTest {
     @Test
     void whenFindByUnknownId_thenThrowsGymClassNotFoundException() {
         assertThrows(GymClassNotFoundException.class, () -> repository.findById(UNKNOWN_ID));
+    }
+
+    @Test
+    void whenSaveTwoGymClasses_thenFindAllReturnsBoth() {
+        GymClass gymClass1 = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        GymClass gymClass2 = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        repository.save(gymClass1);
+        repository.save(gymClass2);
+
+        List<GymClass> gymClassesFound = repository.findAll();
+
+        assertAll(
+                () -> assertTrue(gymClassesFound.contains(gymClass1)),
+                () -> assertTrue(gymClassesFound.contains(gymClass2)),
+                () -> assertEquals(2, gymClassesFound.size())
+        );
     }
 }

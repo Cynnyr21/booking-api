@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 public class GymClassService {
@@ -26,5 +28,15 @@ public class GymClassService {
 
     public GymClass getGymClass(GymClassId id) {
         return gymClassRepository.findById(id);
+    }
+
+    public List<GymClass> getUpcomingClasses() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<GymClass> allGymClasses = gymClassRepository.findAll();
+
+        return allGymClasses.stream()
+                .filter(gymClass -> !gymClass.hasStarted(now))
+                .sorted(Comparator.comparing(GymClass::getStartTime))
+                .toList();
     }
 }

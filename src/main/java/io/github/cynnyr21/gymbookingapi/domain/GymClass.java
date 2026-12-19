@@ -54,4 +54,8 @@ public class GymClass {
     public List<Email> getMembers() {
         return List.copyOf(members);
     }
+
+    public boolean hasStarted(LocalDateTime now) {
+        return !startTime.isAfter(now);
+    }
 }
