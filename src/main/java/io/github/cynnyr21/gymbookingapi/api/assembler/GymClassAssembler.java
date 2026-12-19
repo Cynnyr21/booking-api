@@ -51,7 +51,7 @@ public class GymClassAssembler {
     }
 
     public Email toEmail(CreateBookingRequest request) {
-        return new Email(request.email());
+        return toEmail(request.email());
     }
 
     private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
@@ -77,5 +77,9 @@ public class GymClassAssembler {
         } catch (DateTimeParseException exception) {
             throw new InvalidStartTimeException(value);
         }
+    }
+
+    public Email toEmail(String email) {
+        return new Email(email);
     }
 }

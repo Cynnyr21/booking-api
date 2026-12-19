@@ -71,4 +71,8 @@ public class GymClass {
         }
         members.add(email);
     }
+
+    public void cancel(Email email) {
+        members.remove(email);
+    }
 }

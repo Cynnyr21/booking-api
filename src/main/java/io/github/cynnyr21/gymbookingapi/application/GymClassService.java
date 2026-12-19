@@ -46,4 +46,10 @@ public class GymClassService {
         gymClass.book(email, LocalDateTime.now(clock));
         gymClassRepository.save(gymClass);
     }
+
+    public void cancelBooking(GymClassId id, Email email) {
+        GymClass gymClass = gymClassRepository.findById(id);
+        gymClass.cancel(email);
+        gymClassRepository.save(gymClass);
+    }
 }

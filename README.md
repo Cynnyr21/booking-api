@@ -58,6 +58,7 @@ Run the tests:
 | `GET` | `/classes` | List upcoming classes, sorted by start time | `200 OK` |
 | `GET` | `/classes/{classId}` | Get one class | `200 OK` |
 | `POST` | `/classes/{classId}/bookings` | Book a spot | `201 Created` |
+| `DELETE` | `/classes/{classId}/bookings/{email}` | Cancel a booking | `204 No Content` |
 
 ### Create a class
 
@@ -116,7 +117,7 @@ Every error returns the same format:
 - [x] Get a class
 - [x] List upcoming classes
 - [x] Book a spot
-- [ ] Cancel a booking
+- [x] Cancel a booking
 - [ ] Persist data in a database
 
 ## License

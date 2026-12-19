@@ -19,6 +19,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -111,6 +112,25 @@ class GymClassServiceTest {
         when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
 
         gymClassService.bookGymClass(gymClass.getId(), EMAIL);
+
+        verify(gymClassRepository).save(gymClass);
+    }
+
+    @Test
+    void whenCancelBooking_thenMemberIsRemovedFromClass() {
+        gymClass.book(EMAIL, NOW);
+        when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+
+        gymClassService.cancelBooking(gymClass.getId(), EMAIL);
+
+        assertFalse(gymClass.getMembers().contains(EMAIL));
+    }
+
+    @Test
+    void whenCancelBooking_thenSavesGymClass() {
+        when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+
+        gymClassService.cancelBooking(gymClass.getId(), EMAIL);
 
         verify(gymClassRepository).save(gymClass);
     }

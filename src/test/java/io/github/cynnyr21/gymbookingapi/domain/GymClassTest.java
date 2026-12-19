@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -96,5 +97,36 @@ class GymClassTest {
     @Test
     void whenMemberBooksClassAlreadyStarted_thenThrowsClassAlreadyStartedException() {
         assertThrows(ClassAlreadyStartedException.class, () -> gymClass.book(EMAIL, AFTER_START_TIME));
+    }
+
+    @Test
+    void whenMemberCancelsBooking_thenOneMoreSpotLeft() {
+        gymClass.book(EMAIL, NOW);
+
+        gymClass.cancel(EMAIL);
+
+        assertEquals(CAPACITY.value(), gymClass.spotsLeft());
+    }
+
+    @Test
+    void whenMemberCancelsBooking_thenOnlyThatMemberIsRemoved() {
+        gymClass.book(EMAIL, NOW);
+        gymClass.book(ANOTHER_EMAIL, NOW);
+
+        gymClass.cancel(EMAIL);
+
+        assertEquals(List.of(ANOTHER_EMAIL), gymClass.getMembers());
+    }
+
+    @Test
+    void whenMemberWithoutBookingCancels_thenNothingChanges() {
+        gymClass.book(EMAIL, NOW);
+
+        gymClass.cancel(ANOTHER_EMAIL);
+
+        assertAll(
+                () -> assertEquals(List.of(EMAIL), gymClass.getMembers()),
+                () -> assertEquals(CAPACITY.value() - 1, gymClass.spotsLeft())
+        );
     }
 }
