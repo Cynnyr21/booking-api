@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,7 +31,10 @@ class GymClassServiceTest {
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
     private static final Capacity CAPACITY = new Capacity(12);
     private static final CreateGymClassCommand COMMAND = new CreateGymClassCommand(NAME, COACH, START_TIME, CAPACITY);
-    private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 15, 9, 0);
+    private static final LocalDateTime NOW = LocalDateTime.now(CLOCK);
+    private static final LocalDateTime CREATION_TIME = LocalDateTime.of(2027, 1, 13, 9, 0);
+    private static final LocalDateTime STARTED_TIME = LocalDateTime.of(2027, 1, 14, 9, 0);
+    private static final LocalDateTime LATER_START_TIME = LocalDateTime.of(2027, 1, 17, 9, 0);
     @Mock private GymClassRepository gymClassRepository;
 
     private GymClassService gymClassService;
@@ -66,5 +70,27 @@ class GymClassServiceTest {
         GymClass gymClassFound = gymClassService.getGymClass(gymClass.getId());
 
         assertEquals(gymClass, gymClassFound);
+    }
+
+    @Test
+    void whenGetUpcomingGymClasses_thenExcludesStartedOnes() {
+        GymClass startedGymClass = GymClass.create(NAME, COACH, STARTED_TIME, CAPACITY, CREATION_TIME);
+        GymClass upcomingGymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        when(gymClassRepository.findAll()).thenReturn(List.of(startedGymClass, upcomingGymClass));
+
+        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+
+        assertEquals(List.of(upcomingGymClass), upcomingClasses);
+    }
+
+    @Test
+    void whenGetUpcomingGymClasses_thenSortsByStartTime() {
+        GymClass laterGymClass = GymClass.create(NAME, COACH, LATER_START_TIME, CAPACITY, NOW);
+        GymClass earlierGymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        when(gymClassRepository.findAll()).thenReturn(List.of(laterGymClass, earlierGymClass));
+
+        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+
+        assertEquals(List.of(earlierGymClass, laterGymClass), upcomingClasses);
     }
 }
