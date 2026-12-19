@@ -1,5 +1,7 @@
 # Gym Booking API
 
+![CI](https://github.com/Cynnyr21/booking-api/actions/workflows/ci.yml/badge.svg)
+
 REST API that lets a gym create group classes (yoga, spinning, boxing…) and lets members book a spot, without ever overbooking a class.
 
 The project is built iteratively with test-driven development (TDD) and a hexagonal architecture.
