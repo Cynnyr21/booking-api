@@ -1,5 +1,6 @@
 package io.github.cynnyr21.gymbookingapi.api.assembler;
 
+import io.github.cynnyr21.gymbookingapi.api.dto.CreateBookingRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.GymClassResponse;
@@ -47,6 +48,10 @@ public class GymClassAssembler {
 
     public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClass> gymClasses) {
         return gymClasses.stream().map(this::toGymClassSummaryResponse).toList();
+    }
+
+    public Email toEmail(CreateBookingRequest request) {
+        return new Email(request.email());
     }
 
     private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
