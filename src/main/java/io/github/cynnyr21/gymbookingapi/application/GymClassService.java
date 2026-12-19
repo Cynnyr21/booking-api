@@ -1,5 +1,6 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
+import io.github.cynnyr21.gymbookingapi.domain.Email;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
@@ -38,5 +39,11 @@ public class GymClassService {
                 .filter(gymClass -> !gymClass.hasStarted(now))
                 .sorted(Comparator.comparing(GymClass::getStartTime))
                 .toList();
+    }
+
+    public void bookGymClass(GymClassId id, Email email) {
+        GymClass gymClass = gymClassRepository.findById(id);
+        gymClass.book(email, LocalDateTime.now(clock));
+        gymClassRepository.save(gymClass);
     }
 }
