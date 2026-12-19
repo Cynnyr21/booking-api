@@ -28,6 +28,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -66,6 +67,7 @@ class GymClassControllerTest {
             {"email":"alice@email.com"}
             """;
     private static final Email EMAIL = new Email("alice@email.com");
+    private static final String INVALID_EMAIL = "alice.email.com";
     private static final String BOOKING_REQUEST_WITH_INVALID_EMAIL = """
             {"email":"alice.email.com"}
             """;
@@ -256,5 +258,28 @@ class GymClassControllerTest {
                 .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
 
         verify(gymClassService, never()).bookGymClass(any(), any());
+    }
+
+    @Test
+    void whenCancelBooking_thenReturns204() throws Exception {
+        mockMvc.perform(delete("/classes/" + ID.asString() + "/bookings/" + EMAIL.value()))
+                .andExpect(status().isNoContent());
+        verify(gymClassService).cancelBooking(ID, EMAIL);
+    }
+
+    @Test
+    void whenCancelBookingForUnknownGymClass_thenReturns404ClassNotFound() throws Exception {
+        doThrow(GymClassNotFoundException.class).when(gymClassService).cancelBooking(UNKNOWN_ID, EMAIL);
+
+        mockMvc.perform(delete("/classes/" + UNKNOWN_ID.asString() + "/bookings/" + EMAIL.value()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CLASS_NOT_FOUND"));
+    }
+
+    @Test
+    void whenCancelBookingWithInvalidEmail_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(delete("/classes/" + ID.asString() + "/bookings/" + INVALID_EMAIL))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }
 }
