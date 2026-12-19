@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -156,5 +157,25 @@ class GymClassControllerTest {
         mockMvc.perform(get("/classes/123"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
+        String laterClassName = "Evening Boxing";
+        GymClass laterGymClass = GymClass.create(
+                laterClassName, "Marc", LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
+        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(gymClass, laterGymClass));
+
+        mockMvc.perform(get("/classes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value(gymClass.getId().asString()))
+                .andExpect(jsonPath("$[0].name").value(NAME))
+                .andExpect(jsonPath("$[0].coach").value(COACH))
+                .andExpect(jsonPath("$[0].startTime").value(EXPECTED_START_TIME))
+                .andExpect(jsonPath("$[0].capacity").value(CAPACITY.value()))
+                .andExpect(jsonPath("$[0].spotsLeft").value(EXPECTED_SPOTS_LEFT))
+                .andExpect(jsonPath("$[1].name").value(laterClassName))
+                .andExpect(jsonPath("$[0].members").doesNotExist());
     }
 }
