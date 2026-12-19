@@ -1,8 +1,10 @@
 package io.github.cynnyr21.gymbookingapi.domain;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,6 +21,16 @@ class GymClassTest {
     private static final Capacity CAPACITY = new Capacity(10);
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 13, 8, 0);
     private static final LocalDateTime START_TIME_IN_THE_PAST = LocalDateTime.of(2026, 12, 12, 8, 0);
+    private static final Email EMAIL = new Email("alice@email.com");
+    private static final Capacity CAPACITY_OF_ONE = new Capacity(1);
+    private static final Email ANOTHER_EMAIL = new Email("bob@email.com");
+
+    private GymClass gymClass;
+
+    @BeforeEach
+    void setUp() {
+        gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
+    }
 
     @Test
     void whenCreateWithStartTimeInThePast_thenThrowsClassInThePastException() {
@@ -31,30 +43,58 @@ class GymClassTest {
     }
 
     @Test
-    void whenNoMembersBooked_thenSpotsLeftEqualsCapacity() {
-        GymClass gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
-
-        assertEquals(CAPACITY.value(), gymClass.spotsLeft());
-    }
-
-    @Test
     void whenStartTimeInTheFuture_thenHasNotStarted() {
-        GymClass gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
-
         assertFalse(gymClass.hasStarted(NOW));
     }
 
     @Test
     void whenStartTimeInThePast_thenHasStarted() {
-        GymClass gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
-
         assertTrue(gymClass.hasStarted(AFTER_START_TIME));
     }
 
     @Test
     void whenStartTimeIsNow_thenHasStarted() {
-        GymClass gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
-
         assertTrue(gymClass.hasStarted(START_TIME_IN_THE_FUTURE));
+    }
+
+    @Test
+    void whenNoMembersBooked_thenSpotsLeftEqualsCapacity() {
+        assertEquals(CAPACITY.value(), gymClass.spotsLeft());
+    }
+
+    @Test
+    void whenMemberBooks_thenOneLessSpotLeft() {
+        gymClass.book(EMAIL, NOW);
+
+        assertEquals(CAPACITY.value() - 1, gymClass.spotsLeft());
+    }
+
+    @Test
+    void whenMemberBooks_thenAppearsInMembers() {
+        gymClass.book(EMAIL, NOW);
+
+        List<Email> members = gymClass.getMembers();
+        assertTrue(members.contains(EMAIL));
+    }
+
+    @Test
+    void whenMemberBooksTwice_thenThrowsAlreadyBookedException() {
+        gymClass.book(EMAIL, NOW);
+
+        assertThrows(AlreadyBookedException.class, () -> gymClass.book(EMAIL, NOW));
+        assertEquals(CAPACITY.value() - 1, gymClass.spotsLeft());
+    }
+
+    @Test
+    void whenNoSpotsLeftAndMemberBooks_thenThrowsClassFullException() {
+        GymClass singleSpotGymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY_OF_ONE, NOW);
+        singleSpotGymClass.book(EMAIL, NOW);
+
+        assertThrows(ClassFullException.class, () -> singleSpotGymClass.book(ANOTHER_EMAIL, NOW));
+    }
+
+    @Test
+    void whenMemberBooksClassAlreadyStarted_thenThrowsClassAlreadyStartedException() {
+        assertThrows(ClassAlreadyStartedException.class, () -> gymClass.book(EMAIL, AFTER_START_TIME));
     }
 }
