@@ -2,8 +2,12 @@ package io.github.cynnyr21.gymbookingapi.api;
 
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
+import io.github.cynnyr21.gymbookingapi.domain.AlreadyBookedException;
 import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.ClassAlreadyStartedException;
+import io.github.cynnyr21.gymbookingapi.domain.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.Email;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
@@ -20,6 +24,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -55,6 +62,13 @@ class GymClassControllerTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2027, 1, 15, 9, 0);
     private static final String EXPECTED_START_TIME = "2027-01-16T09:00";
     private static final GymClassId UNKNOWN_ID = GymClassId.fromString("3b9e6c1d-8f2a-4e7b-a5d4-0c1f9e2b7a63");
+    private static final String VALID_BOOKING_REQUEST = """
+            {"email":"alice@email.com"}
+            """;
+    private static final Email EMAIL = new Email("alice@email.com");
+    private static final String BOOKING_REQUEST_WITH_INVALID_EMAIL = """
+            {"email":"alice.email.com"}
+            """;
 
     @Autowired
     private MockMvc mockMvc;
@@ -177,5 +191,70 @@ class GymClassControllerTest {
                 .andExpect(jsonPath("$[0].spotsLeft").value(EXPECTED_SPOTS_LEFT))
                 .andExpect(jsonPath("$[1].name").value(laterClassName))
                 .andExpect(jsonPath("$[0].members").doesNotExist());
+    }
+
+    @Test
+    void whenCreateValidBooking_thenReturns201() throws Exception {
+        mockMvc.perform(post("/classes/" + gymClass.getId().asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BOOKING_REQUEST))
+                .andExpect(status().isCreated());
+
+        verify(gymClassService).bookGymClass(gymClass.getId(), EMAIL);
+    }
+
+    @Test
+    void whenCreateBookingForUnknownGymClass_thenReturns404ClassNotFound() throws Exception {
+        doThrow(GymClassNotFoundException.class).when(gymClassService).bookGymClass(UNKNOWN_ID, EMAIL);
+
+        mockMvc.perform(post("/classes/" + UNKNOWN_ID.asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BOOKING_REQUEST))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CLASS_NOT_FOUND"));
+    }
+
+    @Test
+    void whenCreateBookingForFullGymClass_thenReturns409ClassFull() throws Exception {
+        doThrow(ClassFullException.class).when(gymClassService).bookGymClass(ID, EMAIL);
+
+        mockMvc.perform(post("/classes/" + ID.asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BOOKING_REQUEST))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("CLASS_FULL"));
+    }
+
+    @Test
+    void whenCreateBookingForAlreadyBookedMember_thenReturns409AlreadyBooked() throws Exception {
+        doThrow(AlreadyBookedException.class).when(gymClassService).bookGymClass(ID, EMAIL);
+
+        mockMvc.perform(post("/classes/" + ID.asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BOOKING_REQUEST))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("ALREADY_BOOKED"));
+    }
+
+    @Test
+    void whenCreateBookingForAlreadyStartedGymClass_thenReturns409ClassAlreadyStarted() throws Exception {
+        doThrow(ClassAlreadyStartedException.class).when(gymClassService).bookGymClass(ID, EMAIL);
+
+        mockMvc.perform(post("/classes/" + ID.asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BOOKING_REQUEST))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("CLASS_ALREADY_STARTED"));
+    }
+
+    @Test
+    void whenCreateBookingWithInvalidEmail_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(post("/classes/" + ID.asString() + "/bookings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(BOOKING_REQUEST_WITH_INVALID_EMAIL))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+
+        verify(gymClassService, never()).bookGymClass(any(), any());
     }
 }

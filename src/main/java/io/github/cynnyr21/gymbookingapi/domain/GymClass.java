@@ -32,7 +32,7 @@ public class GymClass {
     }
 
     public int spotsLeft() {
-        return capacity.value();
+        return capacity.value() - members.size();
     }
 
     public LocalDateTime getStartTime() {
@@ -57,5 +57,18 @@ public class GymClass {
 
     public boolean hasStarted(LocalDateTime now) {
         return !startTime.isAfter(now);
+    }
+
+    public void book(Email email, LocalDateTime now) {
+        if (members.contains(email)) {
+            throw new AlreadyBookedException(email);
+        }
+        if (hasStarted(now)) {
+            throw new ClassAlreadyStartedException();
+        }
+        if (spotsLeft() <= 0) {
+            throw new ClassFullException();
+        }
+        members.add(email);
     }
 }

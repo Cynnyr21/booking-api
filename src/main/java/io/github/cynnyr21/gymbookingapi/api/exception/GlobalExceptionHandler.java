@@ -1,9 +1,13 @@
 package io.github.cynnyr21.gymbookingapi.api.exception;
 
 import io.github.cynnyr21.gymbookingapi.api.dto.ApiErrorResponse;
+import io.github.cynnyr21.gymbookingapi.domain.AlreadyBookedException;
+import io.github.cynnyr21.gymbookingapi.domain.ClassAlreadyStartedException;
+import io.github.cynnyr21.gymbookingapi.domain.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.InvalidCapacityException;
+import io.github.cynnyr21.gymbookingapi.domain.InvalidEmailException;
 import io.github.cynnyr21.gymbookingapi.domain.InvalidGymClassIdException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +19,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({InvalidCapacityException.class, InvalidGymClassIdException.class, InvalidStartTimeException.class, HttpMessageNotReadableException.class})
+    @ExceptionHandler({InvalidCapacityException.class,
+            InvalidGymClassIdException.class,
+            InvalidStartTimeException.class,
+            InvalidEmailException.class,
+            HttpMessageNotReadableException.class})
     public ResponseEntity<ApiErrorResponse> handleInvalidRequestException(RuntimeException exception) {
         ApiErrorResponse error = new ApiErrorResponse("INVALID_REQUEST", exception.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
@@ -43,5 +51,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleGymClassNotFoundException(GymClassNotFoundException exception) {
         ApiErrorResponse error = new ApiErrorResponse("CLASS_NOT_FOUND", exception.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(AlreadyBookedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAlreadyBookedException(AlreadyBookedException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("ALREADY_BOOKED", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(ClassFullException.class)
+    public ResponseEntity<ApiErrorResponse> handleClassFullException(ClassFullException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("CLASS_FULL", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(ClassAlreadyStartedException.class)
+    public ResponseEntity<ApiErrorResponse> handleClassAlreadyStartedException(ClassAlreadyStartedException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("CLASS_ALREADY_STARTED", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 }

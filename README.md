@@ -55,7 +55,9 @@ Run the tests:
 | Method | Path | Description | Success |
 |---|---|---|---|
 | `POST` | `/classes` | Create a class | `201 Created` + `Location` header |
+| `GET` | `/classes` | List upcoming classes, sorted by start time | `200 OK` |
 | `GET` | `/classes/{classId}` | Get one class | `200 OK` |
+| `POST` | `/classes/{classId}/bookings` | Book a spot | `201 Created` |
 
 ### Create a class
 
@@ -104,13 +106,16 @@ Every error returns the same format:
 | Missing or invalid field, malformed JSON, invalid id | `400` | `INVALID_REQUEST` |
 | Class start time in the past | `400` | `CLASS_IN_THE_PAST` |
 | Class does not exist | `404` | `CLASS_NOT_FOUND` |
+| Member already booked this class | `409` | `ALREADY_BOOKED` |
+| No spots left | `409` | `CLASS_FULL` |
+| Class already started | `409` | `CLASS_ALREADY_STARTED` |
 
 ## Roadmap
 
 - [x] Create a class
 - [x] Get a class
-- [ ] List upcoming classes
-- [ ] Book a spot
+- [x] List upcoming classes
+- [x] Book a spot
 - [ ] Cancel a booking
 - [ ] Persist data in a database
 

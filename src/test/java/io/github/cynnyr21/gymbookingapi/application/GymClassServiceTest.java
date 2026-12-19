@@ -1,6 +1,7 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
 import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.Email;
 import io.github.cynnyr21.gymbookingapi.domain.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
@@ -18,6 +19,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,6 +37,7 @@ class GymClassServiceTest {
     private static final LocalDateTime CREATION_TIME = LocalDateTime.of(2027, 1, 13, 9, 0);
     private static final LocalDateTime STARTED_TIME = LocalDateTime.of(2027, 1, 14, 9, 0);
     private static final LocalDateTime LATER_START_TIME = LocalDateTime.of(2027, 1, 17, 9, 0);
+    private static final Email EMAIL = new Email("alice@email.com");
     @Mock private GymClassRepository gymClassRepository;
 
     private GymClassService gymClassService;
@@ -92,5 +95,23 @@ class GymClassServiceTest {
         List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
 
         assertEquals(List.of(earlierGymClass, laterGymClass), upcomingClasses);
+    }
+
+    @Test
+    void whenBookGymClass_thenMemberIsAddedToClass() {
+        when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+
+        gymClassService.bookGymClass(gymClass.getId(), EMAIL);
+
+        assertTrue(gymClass.getMembers().contains(EMAIL));
+    }
+
+    @Test
+    void whenBookGymClass_thenSavesGymClass() {
+        when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+
+        gymClassService.bookGymClass(gymClass.getId(), EMAIL);
+
+        verify(gymClassRepository).save(gymClass);
     }
 }
