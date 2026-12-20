@@ -27,6 +27,12 @@ public class GymClass {
         return new GymClass(GymClassId.generate(), name, coach, startTime, capacity);
     }
 
+    public static GymClass restore(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity, List<Email> members) {
+        GymClass gymClass = new GymClass(id, name, coach, startTime, capacity);
+        gymClass.members.addAll(members);
+        return gymClass;
+    }
+
     public GymClassId getId() {
         return id;
     }

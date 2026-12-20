@@ -9,9 +9,10 @@ The project is built iteratively with test-driven development (TDD) and a hexago
 ## Tech stack
 
 - Java 21
-- Spring Boot 4.2 (Web MVC, Validation)
+- Spring Boot 4.2 (Web MVC, Validation, Data JPA)
+- PostgreSQL 18 (Docker Compose)
 - Maven (wrapper included)
-- JUnit 5, Mockito, MockMvc
+- JUnit 5, Mockito, MockMvc, Testcontainers
 
 ## Architecture
 
@@ -30,27 +31,25 @@ src/main/java/io/github/cynnyr21/gymbookingapi
 - The **domain** has no dependency on Spring or on the web layer.
 - The **application** layer orchestrates the use cases.
 - The **api** layer converts HTTP requests into domain types and maps exceptions to HTTP errors.
-- The **infrastructure** layer implements the repository defined by the domain.
+- The **infrastructure** layer implements the repository defined by the domain and stores the data in PostgreSQL.
 
 ## Getting started
 
-**Requirements:** Java 21 or later.
+### Prerequisites
+- Java 21
+- Docker
 
-Run the application:
-
+### Run the application
 ```bash
+docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-The API is available at `http://localhost:8080`.
-
-Run the tests:
-
+### Run the tests
 ```bash
-./mvnw clean install
+./mvnw clean verify
 ```
-
-> Data is stored in memory: it is reset every time the application restarts.
+Docker must be running: the tests start their own PostgreSQL container with Testcontainers.
 
 ## Endpoints
 
@@ -120,7 +119,7 @@ Every error returns the same format:
 - [x] List upcoming classes
 - [x] Book a spot
 - [x] Cancel a booking
-- [ ] Persist data in a database
+- [x] Persist data in a database
 
 ## License
 
