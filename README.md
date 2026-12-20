@@ -13,6 +13,7 @@ The project is built iteratively with test-driven development (TDD) and a hexago
 - PostgreSQL 18 (Docker Compose)
 - Maven (wrapper included)
 - JUnit 5, Mockito, MockMvc, Testcontainers
+- springdoc-openapi (Swagger UI)
 
 ## Architecture
 
@@ -50,6 +51,11 @@ docker compose up -d
 ./mvnw clean verify
 ```
 Docker must be running: the tests start their own PostgreSQL container with Testcontainers.
+
+### API documentation
+
+Once the application is running, the interactive documentation is available at:
+http://localhost:8080/swagger-ui.html
 
 ## Endpoints
 
