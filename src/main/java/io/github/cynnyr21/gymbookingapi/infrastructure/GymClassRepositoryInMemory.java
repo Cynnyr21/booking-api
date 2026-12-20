@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Repository
 public class GymClassRepositoryInMemory implements GymClassRepository {
     private final Map<GymClassId, GymClass> gymClasses = new HashMap<>();
 
