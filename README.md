@@ -10,7 +10,7 @@ The project is built iteratively with test-driven development (TDD) and a hexago
 
 - Java 21
 - Spring Boot 4.2 (Web MVC, Validation, Data JPA)
-- PostgreSQL 18 (Docker Compose)
+- PostgreSQL 18 (Docker Compose), with Flyway migrations
 - Maven (wrapper included)
 - JUnit 5, Mockito, MockMvc, Testcontainers
 - springdoc-openapi (Swagger UI)
