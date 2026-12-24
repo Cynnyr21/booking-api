@@ -6,6 +6,14 @@ REST API that lets a gym create group classes (yoga, spinning, boxing…) and le
 
 The project is built iteratively with test-driven development (TDD) and a hexagonal architecture.
 
+## Live demo
+
+The API is deployed on Azure. Try it directly in your browser with Swagger UI:
+
+https://booking-api.salmonplant-04e74790.northcentralus.azurecontainerapps.io/swagger-ui.html
+
+The first request may take a few seconds while the application starts.
+
 ## Tech stack
 
 - Java 21
@@ -14,6 +22,7 @@ The project is built iteratively with test-driven development (TDD) and a hexago
 - Maven (wrapper included)
 - JUnit 5, Mockito, MockMvc, Testcontainers
 - springdoc-openapi (Swagger UI)
+- Azure (Container Apps, Database for PostgreSQL, Container Registry)
 
 ## Architecture
 
