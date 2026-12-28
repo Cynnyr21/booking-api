@@ -1,4 +1,6 @@
-package io.github.cynnyr21.gymbookingapi.domain;
+package io.github.cynnyr21.gymbookingapi.domain.gymclass;
+
+import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

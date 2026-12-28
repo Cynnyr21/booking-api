@@ -1,14 +1,14 @@
 package io.github.cynnyr21.gymbookingapi.api.exception;
 
 import io.github.cynnyr21.gymbookingapi.api.dto.ApiErrorResponse;
-import io.github.cynnyr21.gymbookingapi.domain.AlreadyBookedException;
-import io.github.cynnyr21.gymbookingapi.domain.ClassAlreadyStartedException;
-import io.github.cynnyr21.gymbookingapi.domain.ClassFullException;
-import io.github.cynnyr21.gymbookingapi.domain.ClassInThePastException;
-import io.github.cynnyr21.gymbookingapi.domain.GymClassNotFoundException;
-import io.github.cynnyr21.gymbookingapi.domain.InvalidCapacityException;
-import io.github.cynnyr21.gymbookingapi.domain.InvalidEmailException;
-import io.github.cynnyr21.gymbookingapi.domain.InvalidGymClassIdException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.AlreadyBookedException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassAlreadyStartedException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassFullException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidCapacityException;
+import io.github.cynnyr21.gymbookingapi.domain.shared.InvalidEmailException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidGymClassIdException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;

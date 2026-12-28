@@ -1,4 +1,4 @@
-package io.github.cynnyr21.gymbookingapi.domain;
+package io.github.cynnyr21.gymbookingapi.domain.gymclasstype;
 
 public enum GymClassLevel {
     BEGINNER,

@@ -1,6 +1,6 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
-import io.github.cynnyr21.gymbookingapi.domain.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
 
 import java.time.LocalDateTime;
 

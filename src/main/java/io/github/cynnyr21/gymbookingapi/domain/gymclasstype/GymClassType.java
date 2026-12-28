@@ -1,4 +1,4 @@
-package io.github.cynnyr21.gymbookingapi.domain;
+package io.github.cynnyr21.gymbookingapi.domain.gymclasstype;
 
 public class GymClassType {
     private static final int MINIMUM_DURATION_IN_MINUTES = 30;

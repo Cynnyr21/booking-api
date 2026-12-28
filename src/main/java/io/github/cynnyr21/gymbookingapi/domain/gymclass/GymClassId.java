@@ -1,4 +1,4 @@
-package io.github.cynnyr21.gymbookingapi.domain;
+package io.github.cynnyr21.gymbookingapi.domain.gymclass;
 
 import java.util.UUID;
 
