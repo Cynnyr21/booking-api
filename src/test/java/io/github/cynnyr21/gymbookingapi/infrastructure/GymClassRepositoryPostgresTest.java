@@ -52,10 +52,10 @@ class GymClassRepositoryPostgresTest {
         assertAll(
                 () -> assertEquals(gymClass.getId(), foundGymClass.getId()),
                 () -> assertEquals(NAME, foundGymClass.getName()),
-                () -> assertEquals(COACH, gymClass.getCoach()),
+                () -> assertEquals(COACH, foundGymClass.getCoach()),
                 () -> assertEquals(START_TIME, foundGymClass.getStartTime()),
                 () -> assertEquals(CAPACITY, foundGymClass.getCapacity()),
-                () -> assertEquals(List.of(MEMBER), gymClass.getMembers())
+                () -> assertEquals(List.of(MEMBER), foundGymClass.getMembers())
         );
     }
 
