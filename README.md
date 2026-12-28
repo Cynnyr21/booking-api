@@ -29,19 +29,25 @@ The first request may take a few seconds while the application starts.
 ```
 src/main/java/io/github/cynnyr21/gymbookingapi
 ├── api
-│ ├── assembler
-│ ├── dto
-│ └── exception
+│   ├── assembler
+│   ├── dto
+│   │   ├── gymclass
+│   │   └── gymclasstype
+│   └── exception
 ├── application
 ├── configuration
 ├── domain
+│   ├── gymclass
+│   ├── gymclasstype
+│   └── shared
 └── infrastructure
 ```
 
 - The **domain** has no dependency on Spring or on the web layer.
 - The **application** layer orchestrates the use cases.
 - The **api** layer converts HTTP requests into domain types and maps exceptions to HTTP errors.
-- The **infrastructure** layer implements the repository defined by the domain and stores the data in PostgreSQL.
+- The **infrastructure** layer implements the repositories defined by the domain and stores the data in PostgreSQL.
+- The **domain** and the **DTOs** are organized by aggregate: one package per aggregate, plus `shared` for what several aggregates use.
 
 ## Getting started
 
@@ -75,6 +81,7 @@ http://localhost:8080/swagger-ui.html
 | `GET` | `/classes/{classId}` | Get one class | `200 OK` |
 | `POST` | `/classes/{classId}/bookings` | Book a spot | `201 Created` |
 | `DELETE` | `/classes/{classId}/bookings/{email}` | Cancel a booking | `204 No Content` |
+| `POST` | `/class-types` | Create a class type | `201 Created` + `Location` header |
 
 ### Create a class
 
@@ -135,6 +142,11 @@ Every error returns the same format:
 - [x] Book a spot
 - [x] Cancel a booking
 - [x] Persist data in a database
+- [x] Create a class type
+- [ ] List class types
+- [ ] Get a class type
+- [ ] Link classes to a class type, with a room
+- [ ] Filter upcoming classes
 
 ## License
 
