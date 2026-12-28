@@ -1,10 +1,10 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
-import io.github.cynnyr21.gymbookingapi.domain.Capacity;
-import io.github.cynnyr21.gymbookingapi.domain.Email;
-import io.github.cynnyr21.gymbookingapi.domain.GymClass;
-import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
-import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

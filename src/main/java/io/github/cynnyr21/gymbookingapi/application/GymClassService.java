@@ -1,9 +1,9 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
-import io.github.cynnyr21.gymbookingapi.domain.Email;
-import io.github.cynnyr21.gymbookingapi.domain.GymClass;
-import io.github.cynnyr21.gymbookingapi.domain.GymClassId;
-import io.github.cynnyr21.gymbookingapi.domain.GymClassRepository;
+import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
