@@ -12,7 +12,7 @@ public class GymClass {
     private final Capacity capacity;
     private final List<Email> members = new ArrayList<>();
 
-    GymClass(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity) {
+    private GymClass(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity) {
         this.id = id;
         this.name = name;
         this.coach = coach;
