@@ -20,7 +20,31 @@ public class GymClassType {
         this.durationMinutes = durationMinutes;
     }
 
-    public static GymClassType create(String name, String description, GymClassLevel level, int duration) {
-        return new GymClassType(GymClassTypeId.generate(), name, description, level, duration);
+    public static GymClassType create(String name, String description, GymClassLevel level, int durationMinutes) {
+        return new GymClassType(GymClassTypeId.generate(), name, description, level, durationMinutes);
+    }
+
+    public static GymClassType restore(GymClassTypeId id, String name, String description, GymClassLevel level, int durationMinutes) {
+        return new GymClassType(id, name, description, level, durationMinutes);
+    }
+
+    public GymClassTypeId getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public GymClassLevel getLevel() {
+        return level;
+    }
+
+    public int getDurationMinutes() {
+        return durationMinutes;
     }
 }
