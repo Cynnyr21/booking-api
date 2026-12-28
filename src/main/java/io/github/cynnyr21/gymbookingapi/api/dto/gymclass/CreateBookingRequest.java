@@ -1,4 +1,4 @@
-package io.github.cynnyr21.gymbookingapi.api.dto;
+package io.github.cynnyr21.gymbookingapi.api.dto.gymclass;
 
 import jakarta.validation.constraints.NotBlank;
 

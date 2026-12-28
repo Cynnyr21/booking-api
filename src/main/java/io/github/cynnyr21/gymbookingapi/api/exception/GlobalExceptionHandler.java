@@ -7,6 +7,7 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidCapacityException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.InvalidDurationException;
 import io.github.cynnyr21.gymbookingapi.domain.shared.InvalidEmailException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidGymClassIdException;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,8 @@ public class GlobalExceptionHandler {
             InvalidGymClassIdException.class,
             InvalidStartTimeException.class,
             InvalidEmailException.class,
+            InvalidLevelException.class,
+            InvalidDurationException.class,
             HttpMessageNotReadableException.class})
     public ResponseEntity<ApiErrorResponse> handleInvalidRequestException(RuntimeException exception) {
         ApiErrorResponse error = new ApiErrorResponse("INVALID_REQUEST", exception.getMessage());
