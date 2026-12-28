@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class GymClassTypeTest {
 
     private static final String NAME = "Yoga";
-    private static final String DESCRIPTION = "A description...";
+    private static final String DESCRIPTION = "A gentle class to improve flexibility.";
     private static final int DURATION_BELOW_MINIMUM = 29;
     private static final int DURATION = 30;
 
