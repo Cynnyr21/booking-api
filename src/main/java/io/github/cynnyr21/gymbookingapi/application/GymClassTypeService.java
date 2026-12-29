@@ -5,6 +5,8 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class GymClassTypeService {
     private final GymClassTypeRepository gymClassTypeRepository;
@@ -17,5 +19,9 @@ public class GymClassTypeService {
         GymClassType gymClassType = GymClassType.create(command.name(), command.description(), command.level(), command.durationMinutes());
         gymClassTypeRepository.save(gymClassType);
         return gymClassType.getId();
+    }
+
+    public List<GymClassType> getGymClassTypes() {
+        return gymClassTypeRepository.findAll();
     }
 }
