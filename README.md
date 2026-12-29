@@ -83,6 +83,7 @@ http://localhost:8080/swagger-ui.html
 | `DELETE` | `/classes/{classId}/bookings/{email}` | Cancel a booking | `204 No Content` |
 | `POST` | `/class-types` | Create a class type | `201 Created` + `Location` header |
 | GET|/class-types| List all class types |200 OK |
+| GET|/class-types/{classTypeId}| Get one class type |200 OK |
 
 ### Create a class
 
@@ -134,6 +135,7 @@ Every error returns the same format:
 | Member already booked this class | `409` | `ALREADY_BOOKED` |
 | No spots left | `409` | `CLASS_FULL` |
 | Class already started | `409` | `CLASS_ALREADY_STARTED` |
+| Class type does not exist | 404|CLASS_TYPE_NOT_FOUND |
 
 ## Roadmap
 
@@ -145,7 +147,7 @@ Every error returns the same format:
 - [x] Persist data in a database
 - [x] Create a class type
 - [x] List class types
-- [ ] Get a class type
+- [x] Get a class type
 - [ ] Link classes to a class type, with a room
 - [ ] Filter upcoming classes
 
