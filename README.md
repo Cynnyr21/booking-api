@@ -82,6 +82,7 @@ http://localhost:8080/swagger-ui.html
 | `POST` | `/classes/{classId}/bookings` | Book a spot | `201 Created` |
 | `DELETE` | `/classes/{classId}/bookings/{email}` | Cancel a booking | `204 No Content` |
 | `POST` | `/class-types` | Create a class type | `201 Created` + `Location` header |
+| GET|/class-types| List all class types |200 OK |
 
 ### Create a class
 
@@ -143,7 +144,7 @@ Every error returns the same format:
 - [x] Cancel a booking
 - [x] Persist data in a database
 - [x] Create a class type
-- [ ] List class types
+- [x] List class types
 - [ ] Get a class type
 - [ ] Link classes to a class type, with a room
 - [ ] Filter upcoming classes
