@@ -11,9 +11,12 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class GymClassTypeServiceTest {
@@ -45,5 +48,16 @@ class GymClassTypeServiceTest {
         verify(gymClassTypeRepository).save(captor.capture());
         GymClassType saved = captor.getValue();
         assertEquals(id, saved.getId());
+    }
+
+    @Test
+    void whenGetGymClassTypes_thenReturnsAllSavedGymClassTypes() {
+        GymClassType gymClassType1 = GymClassType.create(NAME, DESCRIPTION, GymClassLevel.BEGINNER, DURATION_MINUTES);
+        GymClassType gymClassType2 = GymClassType.create(NAME, DESCRIPTION, GymClassLevel.ADVANCED, DURATION_MINUTES);
+        when(gymClassTypeRepository.findAll()).thenReturn(List.of(gymClassType1, gymClassType2));
+
+        List<GymClassType> foundGymClassTypes = gymClassTypeService.getGymClassTypes();
+
+        assertEquals(List.of(gymClassType1, gymClassType2), foundGymClassTypes);
     }
 }

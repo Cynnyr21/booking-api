@@ -3,17 +3,21 @@ package io.github.cynnyr21.gymbookingapi.api;
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassTypeAssembler;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclasstype.CreateGymClassTypeRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclasstype.CreateGymClassTypeResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.gymclasstype.GymClassTypeResponse;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassTypeCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassTypeService;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.List;
 
 
 @RestController
@@ -35,5 +39,12 @@ public class GymClassTypeController {
 
         URI location = URI.create("/class-types/" + id.asString());
         return ResponseEntity.created(location).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GymClassTypeResponse>> getGymClassTypes() {
+        List<GymClassType> gymClassTypes = gymClassTypeService.getGymClassTypes();
+        List<GymClassTypeResponse> gymClassTypeResponses = gymClassTypeAssembler.toGymClassTypeResponses(gymClassTypes);
+        return ResponseEntity.ok(gymClassTypeResponses);
     }
 }
