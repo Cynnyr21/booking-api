@@ -7,6 +7,14 @@ public record GymClassTypeId(UUID value) {
         return new GymClassTypeId(UUID.randomUUID());
     }
 
+    public static GymClassTypeId fromString(String value) {
+        try {
+            return new GymClassTypeId(UUID.fromString(value));
+        } catch (IllegalArgumentException exception) {
+            throw new InvalidGymClassTypeIdException(value);
+        }
+    }
+
     public String asString() {
         return value.toString();
     }

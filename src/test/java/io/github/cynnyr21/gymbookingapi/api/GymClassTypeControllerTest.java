@@ -5,6 +5,7 @@ import io.github.cynnyr21.gymbookingapi.application.GymClassTypeService;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassLevel;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.InvalidDurationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,9 @@ class GymClassTypeControllerTest {
     private static final String NAME = "Yoga";
     private static final String DESCRIPTION = "A gentle class to improve flexibility.";
     private static final int DURATION_MINUTES = 35;
+    private static final String LEVEL = "BEGINNER";
+    private static final GymClassTypeId UNKNOWN_ID = GymClassTypeId.fromString("3b9e6c1d-8f2a-4e7b-a5d4-0c1f9e2b7a63");
+    private static final String INVALID_ID = "123";
 
     @Autowired
     private MockMvc mockMvc;
@@ -136,8 +140,37 @@ class GymClassTypeControllerTest {
                 .andExpect(jsonPath("$[0].id").value(gymClassType.getId().asString()))
                 .andExpect(jsonPath("$[0].name").value(NAME))
                 .andExpect(jsonPath("$[0].description").value(DESCRIPTION))
-                .andExpect(jsonPath("$[0].level").value("BEGINNER"))
+                .andExpect(jsonPath("$[0].level").value(LEVEL))
                 .andExpect(jsonPath("$[0].durationMinutes").value(DURATION_MINUTES))
                 .andExpect(jsonPath("$[1].id").value(otherGymClassType.getId().asString()));
+    }
+
+    @Test
+    void whenGetExistingGymClassType_thenReturns200AndGymClassTypeResponse() throws Exception {
+        when(gymClassTypeService.getGymClassType(gymClassType.getId())).thenReturn(gymClassType);
+
+        mockMvc.perform(get("/class-types/" + gymClassType.getId().asString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(gymClassType.getId().asString()))
+                .andExpect(jsonPath("$.name").value(NAME))
+                .andExpect(jsonPath("$.description").value(DESCRIPTION))
+                .andExpect(jsonPath("$.level").value(LEVEL))
+                .andExpect(jsonPath("$.durationMinutes").value(DURATION_MINUTES));
+    }
+
+    @Test
+    void whenGetUnknownGymClassType_ThenReturns404ClassTypeNotFound() throws Exception {
+        when(gymClassTypeService.getGymClassType(UNKNOWN_ID)).thenThrow(GymClassTypeNotFoundException.class);
+
+        mockMvc.perform(get("/class-types/" + UNKNOWN_ID.asString()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CLASS_TYPE_NOT_FOUND"));
+    }
+
+    @Test
+    void whenGetGymClassTypeWithInvalidId_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(get("/class-types/" + INVALID_ID))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }
 }

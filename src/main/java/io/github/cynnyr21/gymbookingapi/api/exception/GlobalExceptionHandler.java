@@ -7,7 +7,9 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidCapacityException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.InvalidDurationException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.InvalidGymClassTypeIdException;
 import io.github.cynnyr21.gymbookingapi.domain.shared.InvalidEmailException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.InvalidGymClassIdException;
 import org.springframework.http.HttpStatus;
@@ -26,6 +28,7 @@ public class GlobalExceptionHandler {
             InvalidEmailException.class,
             InvalidLevelException.class,
             InvalidDurationException.class,
+            InvalidGymClassTypeIdException.class,
             HttpMessageNotReadableException.class})
     public ResponseEntity<ApiErrorResponse> handleInvalidRequestException(RuntimeException exception) {
         ApiErrorResponse error = new ApiErrorResponse("INVALID_REQUEST", exception.getMessage());
@@ -72,5 +75,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleClassAlreadyStartedException(ClassAlreadyStartedException exception) {
         ApiErrorResponse error = new ApiErrorResponse("CLASS_ALREADY_STARTED", exception.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(GymClassTypeNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleGymClassTypeNotFoundException(GymClassTypeNotFoundException exception) {
+        ApiErrorResponse error = new ApiErrorResponse("CLASS_TYPE_NOT_FOUND", exception.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 }
