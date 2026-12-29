@@ -27,10 +27,12 @@ class GymClassTypeServiceTest {
     @Mock private GymClassTypeRepository gymClassTypeRepository;
 
     private GymClassTypeService gymClassTypeService;
+    private GymClassType gymClassType;
 
     @BeforeEach
     void setUp() {
         gymClassTypeService = new GymClassTypeService(gymClassTypeRepository);
+        gymClassType = GymClassType.create(NAME, DESCRIPTION, GymClassLevel.BEGINNER, DURATION_MINUTES);
     }
 
     @Test
@@ -59,5 +61,14 @@ class GymClassTypeServiceTest {
         List<GymClassType> foundGymClassTypes = gymClassTypeService.getGymClassTypes();
 
         assertEquals(List.of(gymClassType1, gymClassType2), foundGymClassTypes);
+    }
+
+    @Test
+    void whenGetExistingGymClassType_thenReturnsIt() {
+        when(gymClassTypeRepository.findById(gymClassType.getId())).thenReturn(gymClassType);
+
+        GymClassType gymClassTypeFound = gymClassTypeService.getGymClassType(gymClassType.getId());
+
+        assertEquals(gymClassType, gymClassTypeFound);
     }
 }

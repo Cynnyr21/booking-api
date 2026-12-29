@@ -24,4 +24,8 @@ public class GymClassTypeService {
     public List<GymClassType> getGymClassTypes() {
         return gymClassTypeRepository.findAll();
     }
+
+    public GymClassType getGymClassType(GymClassTypeId id) {
+        return gymClassTypeRepository.findById(id);
+    }
 }
