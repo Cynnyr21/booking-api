@@ -71,6 +71,7 @@ class GymClassControllerTest {
     private static final String BOOKING_REQUEST_WITH_INVALID_EMAIL = """
             {"email":"alice.email.com"}
             """;
+    private static final String INVALID_ID = "123";
 
     @Autowired
     private MockMvc mockMvc;
@@ -170,7 +171,7 @@ class GymClassControllerTest {
 
     @Test
     void whenGetGymClassWithInvalidId_thenReturns400InvalidRequest() throws Exception {
-        mockMvc.perform(get("/classes/123"))
+        mockMvc.perform(get("/classes/" + INVALID_ID))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }

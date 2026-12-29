@@ -11,6 +11,7 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,7 +45,15 @@ public class GymClassTypeController {
     @GetMapping
     public ResponseEntity<List<GymClassTypeResponse>> getGymClassTypes() {
         List<GymClassType> gymClassTypes = gymClassTypeService.getGymClassTypes();
-        List<GymClassTypeResponse> gymClassTypeResponses = gymClassTypeAssembler.toGymClassTypeResponses(gymClassTypes);
-        return ResponseEntity.ok(gymClassTypeResponses);
+        List<GymClassTypeResponse> responses = gymClassTypeAssembler.toGymClassTypeResponses(gymClassTypes);
+        return ResponseEntity.ok(responses);
+    }
+
+    @GetMapping("/{classTypeId}")
+    public ResponseEntity<GymClassTypeResponse> getGymClassType(@PathVariable String classTypeId) {
+        GymClassTypeId id = GymClassTypeId.fromString(classTypeId);
+        GymClassType gymClassType = gymClassTypeService.getGymClassType(id);
+        GymClassTypeResponse response = gymClassTypeAssembler.toGymClassTypeResponse(gymClassType);
+        return ResponseEntity.ok(response);
     }
 }
