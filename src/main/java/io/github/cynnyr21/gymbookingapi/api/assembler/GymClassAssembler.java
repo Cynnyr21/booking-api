@@ -40,7 +40,6 @@ public class GymClassAssembler {
     public GymClassResponse toGymClassResponse(GymClassDetails gymClassDetails) {
         GymClass gymClass = gymClassDetails.gymClass();
         GymClassType gymClassType = gymClassDetails.gymClassType();
-
         GymClassTypeSummaryResponse classTypeResponse = toGymClassTypeSummaryResponse(gymClassType);
 
         List<String> emails = toEmails(gymClass.getMembers());
