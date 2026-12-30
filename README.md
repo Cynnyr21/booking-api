@@ -149,7 +149,7 @@ Every error returns the same format:
 - [x] Create a class type
 - [x] List class types
 - [x] Get a class type
-- [ ] Link classes to a class type, with a room
+- [x] Link classes to a class type, with a room
 - [ ] Filter upcoming classes
 
 ## License
