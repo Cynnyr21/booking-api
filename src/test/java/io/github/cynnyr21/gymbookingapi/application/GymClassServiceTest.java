@@ -1,6 +1,8 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassLevel;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
@@ -21,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,17 +48,22 @@ class GymClassServiceTest {
     private static final LocalDateTime STARTED_TIME = LocalDateTime.of(2027, 1, 14, 9, 0);
     private static final LocalDateTime LATER_START_TIME = LocalDateTime.of(2027, 1, 17, 9, 0);
     private static final Email EMAIL = new Email("alice@email.com");
+    private static final String NAME = "Yoga";
+    private static final String DESCRIPTION = "A gentle class to improve flexibility.";
+    private static final int DURATION_MINUTES = 60;
 
     @Mock private GymClassRepository gymClassRepository;
     @Mock private GymClassTypeRepository gymClassTypeRepository;
 
     private GymClassService gymClassService;
     private GymClass gymClass;
+    private GymClassType gymClassType;
 
     @BeforeEach
     void setUp() {
         gymClassService = new GymClassService(gymClassRepository, gymClassTypeRepository, CLOCK);
         gymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
+        gymClassType = GymClassType.restore(CLASS_TYPE_ID, NAME, DESCRIPTION, GymClassLevel.BEGINNER, DURATION_MINUTES);
     }
 
     @Test
@@ -88,12 +96,16 @@ class GymClassServiceTest {
     }
 
     @Test
-    void whenGetExistingGymClass_thenReturnsIt() {
+    void whenGetExistingGymClass_thenReturnsItWithItsClassType() {
         when(gymClassRepository.findById(gymClass.getId())).thenReturn(gymClass);
+        when(gymClassTypeRepository.findById(CLASS_TYPE_ID)).thenReturn(gymClassType);
 
-        GymClass gymClassFound = gymClassService.getGymClass(gymClass.getId());
+        GymClassDetails gymClassDetails = gymClassService.getGymClass(gymClass.getId());
 
-        assertEquals(gymClass, gymClassFound);
+        assertAll(
+                () -> assertEquals(gymClass, gymClassDetails.gymClass()),
+                () -> assertEquals(gymClassType, gymClassDetails.gymClassType())
+        );
     }
 
     @Test
