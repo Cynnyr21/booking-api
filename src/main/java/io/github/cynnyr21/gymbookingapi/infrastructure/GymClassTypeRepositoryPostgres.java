@@ -39,6 +39,11 @@ public class GymClassTypeRepositoryPostgres implements GymClassTypeRepository {
         return gymClassTypeJpaRepository.findAll().stream().map(this::toGymClassType).toList();
     }
 
+    @Override
+    public boolean existsById(GymClassTypeId id) {
+        return gymClassTypeJpaRepository.existsById(id.value());
+    }
+
     private GymClassType toGymClassType(GymClassTypeEntity gymClassTypeEntity) {
         GymClassTypeId id = new GymClassTypeId(gymClassTypeEntity.getId());
         return GymClassType.restore(

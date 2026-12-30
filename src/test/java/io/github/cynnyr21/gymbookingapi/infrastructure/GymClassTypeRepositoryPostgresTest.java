@@ -18,6 +18,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,5 +74,18 @@ class GymClassTypeRepositoryPostgresTest {
                 () -> assertTrue(foundIds.contains(gymClassType2.getId())),
                 () -> assertEquals(2, foundIds.size())
         );
+    }
+
+    @Test
+    void whenCheckingExistenceOfSavedGymClassType_thenReturnsTrue() {
+        GymClassType gymClassType = GymClassType.create(NAME, DESCRIPTION, GymClassLevel.BEGINNER, DURATION_MINUTES);
+        repository.save(gymClassType);
+
+        assertTrue(repository.existsById(gymClassType.getId()));
+    }
+
+    @Test
+    void whenCheckingExistenceOfUnknownGymClassType_thenReturnsFalse() {
+        assertFalse(repository.existsById(UNKNOWN_ID));
     }
 }

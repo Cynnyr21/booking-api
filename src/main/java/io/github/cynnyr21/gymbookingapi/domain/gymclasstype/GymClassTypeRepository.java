@@ -8,4 +8,6 @@ public interface GymClassTypeRepository {
     GymClassType findById(GymClassTypeId id);
 
     List<GymClassType> findAll();
+
+    boolean existsById(GymClassTypeId unknownId);
 }

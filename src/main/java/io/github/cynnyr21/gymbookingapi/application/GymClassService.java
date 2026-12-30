@@ -4,6 +4,7 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassRepository;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import org.springframework.stereotype.Service;
@@ -60,6 +61,8 @@ public class GymClassService {
     }
 
     private void ensureClassTypeExists(GymClassTypeId classTypeId) {
-        gymClassTypeRepository.findById(classTypeId);
+        if (!gymClassTypeRepository.existsById(classTypeId)) {
+            throw new GymClassTypeNotFoundException(classTypeId);
+        }
     }
 }

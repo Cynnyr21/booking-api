@@ -60,6 +60,8 @@ class GymClassServiceTest {
 
     @Test
     void whenCreateGymClass_thenSavesItInRepository() {
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(true);
+
         gymClassService.createGymClass(COMMAND);
 
         verify(gymClassRepository).save(any(GymClass.class));
@@ -67,6 +69,8 @@ class GymClassServiceTest {
 
     @Test
     void whenCreateGymClass_thenReturnsIdOfSavedGymClass() {
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(true);
+
         GymClassId id = gymClassService.createGymClass(COMMAND);
 
         ArgumentCaptor<GymClass> captor = ArgumentCaptor.forClass(GymClass.class);
@@ -77,7 +81,7 @@ class GymClassServiceTest {
 
     @Test
     void whenCreateGymClassWithUnknownClassType_thenThrowsGymClassTypeNotFoundException() {
-        when(gymClassTypeRepository.findById(CLASS_TYPE_ID)).thenThrow(GymClassTypeNotFoundException.class);
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(false);
 
         assertThrows(GymClassTypeNotFoundException.class, () -> gymClassService.createGymClass(COMMAND));
         verify(gymClassRepository, never()).save(any());
