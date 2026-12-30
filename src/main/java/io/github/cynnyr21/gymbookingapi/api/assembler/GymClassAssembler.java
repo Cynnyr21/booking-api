@@ -8,6 +8,7 @@ import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassSummaryResponse
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
@@ -22,10 +23,11 @@ import java.util.List;
 public class GymClassAssembler {
 
     public CreateGymClassCommand toCommand(CreateGymClassRequest request) {
+        GymClassTypeId classTypeId = GymClassTypeId.fromString(request.classTypeId());
         LocalDateTime startTime = parseStartTime(request.startTime());
         Capacity capacity = new Capacity(request.capacity());
 
-        return new CreateGymClassCommand(request.name(), request.coach(), startTime, capacity);
+        return new CreateGymClassCommand(classTypeId, request.coach(), request.room(), startTime, capacity);
     }
 
     public CreateGymClassResponse toCreateGymClassResponse(GymClassId id) {
@@ -37,8 +39,9 @@ public class GymClassAssembler {
 
         return new GymClassResponse(
                 gymClass.getId().asString(),
-                gymClass.getName(),
+                gymClass.getClassTypeId().asString(),
                 gymClass.getCoach(),
+                gymClass.getRoom(),
                 gymClass.getStartTime().toString(),
                 gymClass.getCapacity().value(),
                 gymClass.spotsLeft(),
@@ -55,8 +58,9 @@ public class GymClassAssembler {
 
     private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
         return new GymClassSummaryResponse(gymClass.getId().asString(),
-                gymClass.getName(),
+                gymClass.getClassTypeId().asString(),
                 gymClass.getCoach(),
+                gymClass.getRoom(),
                 gymClass.getStartTime().toString(),
                 gymClass.getCapacity().value(),
                 gymClass.spotsLeft());

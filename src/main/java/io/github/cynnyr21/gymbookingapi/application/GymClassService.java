@@ -1,9 +1,12 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
-import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassRepository;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
+import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -14,15 +17,19 @@ import java.util.List;
 @Service
 public class GymClassService {
     private final GymClassRepository gymClassRepository;
+    private final GymClassTypeRepository gymClassTypeRepository;
     private final Clock clock;
 
-    public GymClassService(GymClassRepository gymClassRepository, Clock clock) {
+    public GymClassService(GymClassRepository gymClassRepository, GymClassTypeRepository gymClassTypeRepository, Clock clock) {
         this.gymClassRepository = gymClassRepository;
+        this.gymClassTypeRepository = gymClassTypeRepository;
         this.clock = clock;
     }
 
     public GymClassId createGymClass(CreateGymClassCommand command) {
-        GymClass gymClass = GymClass.create(command.name(), command.coach(), command.startTime(), command.capacity(), LocalDateTime.now(clock));
+        ensureClassTypeExists(command.classTypeId());
+
+        GymClass gymClass = GymClass.create(command.classTypeId(), command.coach(), command.room(), command.startTime(), command.capacity(), LocalDateTime.now(clock));
         gymClassRepository.save(gymClass);
         return gymClass.getId();
     }
@@ -51,5 +58,11 @@ public class GymClassService {
         GymClass gymClass = gymClassRepository.findById(id);
         gymClass.cancel(email);
         gymClassRepository.save(gymClass);
+    }
+
+    private void ensureClassTypeExists(GymClassTypeId classTypeId) {
+        if (!gymClassTypeRepository.existsById(classTypeId)) {
+            throw new GymClassTypeNotFoundException(classTypeId);
+        }
     }
 }

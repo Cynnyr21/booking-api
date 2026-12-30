@@ -1,6 +1,5 @@
 package io.github.cynnyr21.gymbookingapi.infrastructure;
 
-
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -20,8 +19,9 @@ public class GymClassEntity {
     @Id
     private UUID id;
 
-    private String name;
+    private UUID classTypeId;
     private String coach;
+    private String room;
     private LocalDateTime startTime;
     private int capacity;
 
@@ -33,10 +33,11 @@ public class GymClassEntity {
     protected GymClassEntity() {
     }
 
-    public GymClassEntity(UUID id, String name, String coach, LocalDateTime startTime, int capacity, List<String> members) {
+    public GymClassEntity(UUID id, UUID classTypeId, String coach, String room, LocalDateTime startTime, int capacity, List<String> members) {
         this.id = id;
-        this.name = name;
+        this.classTypeId = classTypeId;
         this.coach = coach;
+        this.room = room;
         this.startTime = startTime;
         this.capacity = capacity;
         this.members = new ArrayList<>(members);
@@ -46,12 +47,16 @@ public class GymClassEntity {
         return id;
     }
 
-    public String getName() {
-        return name;
+    public UUID getClassTypeId() {
+        return classTypeId;
     }
 
     public String getCoach() {
         return coach;
+    }
+
+    public String getRoom() {
+        return room;
     }
 
     public LocalDateTime getStartTime() {

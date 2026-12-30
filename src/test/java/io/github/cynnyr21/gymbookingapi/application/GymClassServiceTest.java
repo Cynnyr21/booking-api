@@ -1,6 +1,9 @@
 package io.github.cynnyr21.gymbookingapi.application;
 
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
@@ -20,8 +23,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,29 +34,34 @@ import static org.mockito.Mockito.when;
 class GymClassServiceTest {
     private static final Instant INSTANT = Instant.parse("2027-01-15T09:00:00Z");
     private static final Clock CLOCK = Clock.fixed(INSTANT, ZoneOffset.UTC);
-    private static final String NAME = "Morning Yoga";
+    private static final GymClassTypeId CLASS_TYPE_ID = GymClassTypeId.fromString("3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70");
     private static final String COACH = "Sarah";
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
     private static final Capacity CAPACITY = new Capacity(12);
-    private static final CreateGymClassCommand COMMAND = new CreateGymClassCommand(NAME, COACH, START_TIME, CAPACITY);
+    private static final String ROOM = "Studio 2";
+    private static final CreateGymClassCommand COMMAND = new CreateGymClassCommand(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY);
     private static final LocalDateTime NOW = LocalDateTime.now(CLOCK);
     private static final LocalDateTime CREATION_TIME = LocalDateTime.of(2027, 1, 13, 9, 0);
     private static final LocalDateTime STARTED_TIME = LocalDateTime.of(2027, 1, 14, 9, 0);
     private static final LocalDateTime LATER_START_TIME = LocalDateTime.of(2027, 1, 17, 9, 0);
     private static final Email EMAIL = new Email("alice@email.com");
+
     @Mock private GymClassRepository gymClassRepository;
+    @Mock private GymClassTypeRepository gymClassTypeRepository;
 
     private GymClassService gymClassService;
     private GymClass gymClass;
 
     @BeforeEach
     void setUp() {
-        gymClassService = new GymClassService(gymClassRepository, CLOCK);
-        gymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        gymClassService = new GymClassService(gymClassRepository, gymClassTypeRepository, CLOCK);
+        gymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
     }
 
     @Test
     void whenCreateGymClass_thenSavesItInRepository() {
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(true);
+
         gymClassService.createGymClass(COMMAND);
 
         verify(gymClassRepository).save(any(GymClass.class));
@@ -59,12 +69,22 @@ class GymClassServiceTest {
 
     @Test
     void whenCreateGymClass_thenReturnsIdOfSavedGymClass() {
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(true);
+
         GymClassId id = gymClassService.createGymClass(COMMAND);
 
         ArgumentCaptor<GymClass> captor = ArgumentCaptor.forClass(GymClass.class);
         verify(gymClassRepository).save(captor.capture());
         GymClass saved = captor.getValue();
         assertEquals(saved.getId(), id);
+    }
+
+    @Test
+    void whenCreateGymClassWithUnknownClassType_thenThrowsGymClassTypeNotFoundException() {
+        when(gymClassTypeRepository.existsById(CLASS_TYPE_ID)).thenReturn(false);
+
+        assertThrows(GymClassTypeNotFoundException.class, () -> gymClassService.createGymClass(COMMAND));
+        verify(gymClassRepository, never()).save(any());
     }
 
     @Test
@@ -78,8 +98,8 @@ class GymClassServiceTest {
 
     @Test
     void whenGetUpcomingGymClasses_thenExcludesStartedOnes() {
-        GymClass startedGymClass = GymClass.create(NAME, COACH, STARTED_TIME, CAPACITY, CREATION_TIME);
-        GymClass upcomingGymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        GymClass startedGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, STARTED_TIME, CAPACITY, CREATION_TIME);
+        GymClass upcomingGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
         when(gymClassRepository.findAll()).thenReturn(List.of(startedGymClass, upcomingGymClass));
 
         List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
@@ -89,8 +109,8 @@ class GymClassServiceTest {
 
     @Test
     void whenGetUpcomingGymClasses_thenSortsByStartTime() {
-        GymClass laterGymClass = GymClass.create(NAME, COACH, LATER_START_TIME, CAPACITY, NOW);
-        GymClass earlierGymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        GymClass laterGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, LATER_START_TIME, CAPACITY, NOW);
+        GymClass earlierGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
         when(gymClassRepository.findAll()).thenReturn(List.of(laterGymClass, earlierGymClass));
 
         List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
