@@ -3,6 +3,7 @@ package io.github.cynnyr21.gymbookingapi.application;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassRepository;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeRepository;
@@ -13,6 +14,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class GymClassService {
@@ -34,17 +38,22 @@ public class GymClassService {
         return gymClass.getId();
     }
 
-    public GymClass getGymClass(GymClassId id) {
-        return gymClassRepository.findById(id);
+    public GymClassDetails getGymClass(GymClassId id) {
+        GymClass gymClass = gymClassRepository.findById(id);
+        GymClassType gymClassType = gymClassTypeRepository.findById(gymClass.getClassTypeId());
+        return new GymClassDetails(gymClass, gymClassType);
     }
 
-    public List<GymClass> getUpcomingClasses() {
+    public List<GymClassDetails> getUpcomingClasses() {
         LocalDateTime now = LocalDateTime.now(clock);
         List<GymClass> allGymClasses = gymClassRepository.findAll();
+        Map<GymClassTypeId, GymClassType> gymClassTypesById = gymClassTypeRepository.findAll().stream()
+                .collect(Collectors.toMap(GymClassType::getId, Function.identity()));
 
         return allGymClasses.stream()
                 .filter(gymClass -> !gymClass.hasStarted(now))
                 .sorted(Comparator.comparing(GymClass::getStartTime))
+                .map(gymClass -> new GymClassDetails(gymClass, gymClassTypesById.get(gymClass.getClassTypeId())))
                 .toList();
     }
 

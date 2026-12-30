@@ -5,9 +5,12 @@ import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassSummaryResponse;
+import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassTypeSummaryResponse;
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
+import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
@@ -34,12 +37,16 @@ public class GymClassAssembler {
         return new CreateGymClassResponse(id.asString());
     }
 
-    public GymClassResponse toGymClassResponse(GymClass gymClass) {
+    public GymClassResponse toGymClassResponse(GymClassDetails gymClassDetails) {
+        GymClass gymClass = gymClassDetails.gymClass();
+        GymClassType gymClassType = gymClassDetails.gymClassType();
+        GymClassTypeSummaryResponse classTypeResponse = toGymClassTypeSummaryResponse(gymClassType);
+
         List<String> emails = toEmails(gymClass.getMembers());
 
         return new GymClassResponse(
                 gymClass.getId().asString(),
-                gymClass.getClassTypeId().asString(),
+                classTypeResponse,
                 gymClass.getCoach(),
                 gymClass.getRoom(),
                 gymClass.getStartTime().toString(),
@@ -48,17 +55,29 @@ public class GymClassAssembler {
                 emails);
     }
 
-    public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClass> gymClasses) {
-        return gymClasses.stream().map(this::toGymClassSummaryResponse).toList();
+    public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClassDetails> gymClassDetails) {
+        return gymClassDetails.stream().map(this::toGymClassSummaryResponse).toList();
     }
 
     public Email toEmail(CreateBookingRequest request) {
         return toEmail(request.email());
     }
 
-    private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
-        return new GymClassSummaryResponse(gymClass.getId().asString(),
-                gymClass.getClassTypeId().asString(),
+    private GymClassTypeSummaryResponse toGymClassTypeSummaryResponse(GymClassType gymClassType) {
+        return new GymClassTypeSummaryResponse(
+                gymClassType.getId().asString(),
+                gymClassType.getName(),
+                gymClassType.getLevel().name(),
+                gymClassType.getDurationMinutes());
+    }
+
+    private GymClassSummaryResponse toGymClassSummaryResponse(GymClassDetails gymClassDetails) {
+        GymClass gymClass = gymClassDetails.gymClass();
+        GymClassTypeSummaryResponse classTypeResponse = toGymClassTypeSummaryResponse(gymClassDetails.gymClassType());
+
+        return new GymClassSummaryResponse(
+                gymClass.getId().asString(),
+                classTypeResponse,
                 gymClass.getCoach(),
                 gymClass.getRoom(),
                 gymClass.getStartTime().toString(),

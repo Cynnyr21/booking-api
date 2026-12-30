@@ -1,6 +1,7 @@
 package io.github.cynnyr21.gymbookingapi.api;
 
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
+import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.AlreadyBookedException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
@@ -10,6 +11,8 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassLevel;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
@@ -85,6 +88,10 @@ class GymClassControllerTest {
             {"email":"alice.email.com"}
             """;
     private static final String INVALID_ID = "123";
+    private static final String CLASS_TYPE_NAME = "Yoga";
+    private static final String CLASS_TYPE_DESCRIPTION = "A gentle class to improve flexibility.";
+    private static final int CLASS_TYPE_DURATION_MINUTES = 60;
+    private static final String LEVEL = "BEGINNER";
 
     @Autowired
     private MockMvc mockMvc;
@@ -93,10 +100,12 @@ class GymClassControllerTest {
     private GymClassService gymClassService;
 
     private GymClass gymClass;
+    private GymClassType gymClassType;
 
     @BeforeEach
     void setUp() {
         gymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
+        gymClassType = GymClassType.restore(CLASS_TYPE_ID, CLASS_TYPE_NAME, CLASS_TYPE_DESCRIPTION, GymClassLevel.BEGINNER, CLASS_TYPE_DURATION_MINUTES);
     }
 
     @Test
@@ -198,12 +207,15 @@ class GymClassControllerTest {
 
     @Test
     void whenGetExistingGymClass_thenReturns200AndGymClassResponse() throws Exception {
-        when(gymClassService.getGymClass(gymClass.getId())).thenReturn(gymClass);
+        when(gymClassService.getGymClass(gymClass.getId())).thenReturn(new GymClassDetails(gymClass, gymClassType));
 
         mockMvc.perform(get("/classes/" + gymClass.getId().asString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(gymClass.getId().asString()))
-                .andExpect(jsonPath("$.classTypeId").value(CLASS_TYPE_UUID))
+                .andExpect(jsonPath("$.classType.id").value(CLASS_TYPE_UUID))
+                .andExpect(jsonPath("$.classType.name").value(CLASS_TYPE_NAME))
+                .andExpect(jsonPath("$.classType.level").value(LEVEL))
+                .andExpect(jsonPath("$.classType.durationMinutes").value(CLASS_TYPE_DURATION_MINUTES))
                 .andExpect(jsonPath("$.coach").value(COACH))
                 .andExpect(jsonPath("$.room").value(ROOM))
                 .andExpect(jsonPath("$.startTime").value(EXPECTED_START_TIME))
@@ -232,13 +244,15 @@ class GymClassControllerTest {
     void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
         GymClass laterGymClass = GymClass.create(
                 CLASS_TYPE_ID, "Marc", ROOM, LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
-        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(gymClass, laterGymClass));
+        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(
+                new GymClassDetails(gymClass, gymClassType),
+                new GymClassDetails(laterGymClass, gymClassType)));
 
         mockMvc.perform(get("/classes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(gymClass.getId().asString()))
-                .andExpect(jsonPath("$[0].classTypeId").value(CLASS_TYPE_UUID))
+                .andExpect(jsonPath("$[0].classType.id").value(CLASS_TYPE_UUID))
                 .andExpect(jsonPath("$[0].coach").value(COACH))
                 .andExpect(jsonPath("$[0].room").value(ROOM))
                 .andExpect(jsonPath("$[0].startTime").value(EXPECTED_START_TIME))
