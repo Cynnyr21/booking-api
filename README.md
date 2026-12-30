@@ -90,7 +90,7 @@ http://localhost:8080/swagger-ui.html
 ```bash
 curl -i -X POST http://localhost:8080/classes \
   -H "Content-Type: application/json" \
-  -d '{"name":"Morning Yoga","coach":"Sarah","startTime":"2027-01-15T09:00","capacity":12}'
+  -d '{"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","room":"Studio 2","startTime":"2027-01-15T09:00","capacity":12}'
 ```
 
 Response:
@@ -110,8 +110,9 @@ Response:
 ```json
 {
   "id": "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d",
-  "name": "Morning Yoga",
+  "classTypeId": "3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70",
   "coach": "Sarah",
+  "room": "Studio 2",
   "startTime": "2027-01-15T09:00",
   "capacity": 12,
   "spotsLeft": 12,
