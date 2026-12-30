@@ -57,7 +57,7 @@ public class GymClassController {
 
     @GetMapping
     public ResponseEntity<List<GymClassSummaryResponse>> getUpcomingGymClasses() {
-        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses();
         List<GymClassSummaryResponse> responses = gymClassAssembler.toGymClassSummaryResponses(upcomingClasses);
         return ResponseEntity.ok(responses);
     }

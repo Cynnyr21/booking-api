@@ -56,8 +56,8 @@ public class GymClassAssembler {
                 emails);
     }
 
-    public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClass> gymClasses) {
-        return gymClasses.stream().map(this::toGymClassSummaryResponse).toList();
+    public List<GymClassSummaryResponse> toGymClassSummaryResponses(List<GymClassDetails> gymClassDetails) {
+        return gymClassDetails.stream().map(this::toGymClassSummaryResponse).toList();
     }
 
     public Email toEmail(CreateBookingRequest request) {
@@ -72,10 +72,13 @@ public class GymClassAssembler {
                 gymClassType.getDurationMinutes());
     }
 
-    private GymClassSummaryResponse toGymClassSummaryResponse(GymClass gymClass) {
+    private GymClassSummaryResponse toGymClassSummaryResponse(GymClassDetails gymClassDetails) {
+        GymClass gymClass = gymClassDetails.gymClass();
+        GymClassTypeSummaryResponse classTypeResponse = toGymClassTypeSummaryResponse(gymClassDetails.gymClassType());
+
         return new GymClassSummaryResponse(
                 gymClass.getId().asString(),
-                gymClass.getClassTypeId().asString(),
+                classTypeResponse,
                 gymClass.getCoach(),
                 gymClass.getRoom(),
                 gymClass.getStartTime().toString(),

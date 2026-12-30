@@ -14,6 +14,9 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class GymClassService {
@@ -41,13 +44,16 @@ public class GymClassService {
         return new GymClassDetails(gymClass, gymClassType);
     }
 
-    public List<GymClass> getUpcomingClasses() {
+    public List<GymClassDetails> getUpcomingClasses() {
         LocalDateTime now = LocalDateTime.now(clock);
         List<GymClass> allGymClasses = gymClassRepository.findAll();
+        Map<GymClassTypeId, GymClassType> gymClassTypesById = gymClassTypeRepository.findAll().stream()
+                .collect(Collectors.toMap(GymClassType::getId, Function.identity()));
 
         return allGymClasses.stream()
                 .filter(gymClass -> !gymClass.hasStarted(now))
                 .sorted(Comparator.comparing(GymClass::getStartTime))
+                .map(gymClass -> new GymClassDetails(gymClass, gymClassTypesById.get(gymClass.getClassTypeId())))
                 .toList();
     }
 

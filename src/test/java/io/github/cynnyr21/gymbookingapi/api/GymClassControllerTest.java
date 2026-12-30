@@ -244,13 +244,15 @@ class GymClassControllerTest {
     void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
         GymClass laterGymClass = GymClass.create(
                 CLASS_TYPE_ID, "Marc", ROOM, LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
-        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(gymClass, laterGymClass));
+        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(
+                new GymClassDetails(gymClass, gymClassType),
+                new GymClassDetails(laterGymClass, gymClassType)));
 
         mockMvc.perform(get("/classes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(gymClass.getId().asString()))
-                .andExpect(jsonPath("$[0].classTypeId").value(CLASS_TYPE_UUID))
+                .andExpect(jsonPath("$[0].classType.id").value(CLASS_TYPE_UUID))
                 .andExpect(jsonPath("$[0].coach").value(COACH))
                 .andExpect(jsonPath("$[0].room").value(ROOM))
                 .andExpect(jsonPath("$[0].startTime").value(EXPECTED_START_TIME))

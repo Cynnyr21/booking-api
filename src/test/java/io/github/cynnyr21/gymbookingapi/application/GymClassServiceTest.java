@@ -108,15 +108,17 @@ class GymClassServiceTest {
         );
     }
 
+
     @Test
     void whenGetUpcomingGymClasses_thenExcludesStartedOnes() {
         GymClass startedGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, STARTED_TIME, CAPACITY, CREATION_TIME);
         GymClass upcomingGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
         when(gymClassRepository.findAll()).thenReturn(List.of(startedGymClass, upcomingGymClass));
+        when(gymClassTypeRepository.findAll()).thenReturn(List.of(gymClassType));
 
-        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses();
 
-        assertEquals(List.of(upcomingGymClass), upcomingClasses);
+        assertEquals(List.of(new GymClassDetails(upcomingGymClass, gymClassType)), upcomingClasses);
     }
 
     @Test
@@ -124,10 +126,23 @@ class GymClassServiceTest {
         GymClass laterGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, LATER_START_TIME, CAPACITY, NOW);
         GymClass earlierGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
         when(gymClassRepository.findAll()).thenReturn(List.of(laterGymClass, earlierGymClass));
+        when(gymClassTypeRepository.findAll()).thenReturn(List.of(gymClassType));
 
-        List<GymClass> upcomingClasses = gymClassService.getUpcomingClasses();
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses();
 
-        assertEquals(List.of(earlierGymClass, laterGymClass), upcomingClasses);
+        assertEquals(List.of(
+                new GymClassDetails(earlierGymClass, gymClassType),
+                new GymClassDetails(laterGymClass, gymClassType)), upcomingClasses);
+    }
+
+    @Test
+    void whenGetUpcomingGymClasses_thenReturnsEachWithItsClassType() {
+        when(gymClassRepository.findAll()).thenReturn(List.of(gymClass));
+        when(gymClassTypeRepository.findAll()).thenReturn(List.of(gymClassType));
+
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses();
+
+        assertEquals(List.of(new GymClassDetails(gymClass, gymClassType)), upcomingClasses);
     }
 
     @Test
