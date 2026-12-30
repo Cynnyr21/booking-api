@@ -7,11 +7,12 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassAlreadyStartedException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
-import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
-import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeNotFoundException;
+import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,16 +43,25 @@ class GymClassControllerTest {
     private static final String VALID_UUID = "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d";
     private static final GymClassId ID = GymClassId.fromString(VALID_UUID);
     private static final String VALID_REQUEST = """
-            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","room":"Studio 2","startTime":"2027-01-16T09:00","capacity":12}
             """;
-    private static final String REQUEST_WITH_EMPTY_NAME = """
+    private static final String REQUEST_WITH_EMPTY_CLASS_TYPE_ID = """
             {"classTypeId":"","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
             """;
+    private static final String REQUEST_WITH_INVALID_CLASS_TYPE_ID = """
+            {"classTypeId":"123","coach":"Sarah","room":"Studio 2","startTime":"2027-01-16T09:00","capacity":12}
+            """;
+    private static final String REQUEST_WITH_EMPTY_COACH = """
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"","room":"Studio 2","startTime":"2027-01-16T09:00","capacity":12}
+            """;
+    private static final String REQUEST_WITH_EMPTY_ROOM = """
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","room":"","startTime":"2027-01-16T09:00","capacity":12}
+            """;
     private static final String REQUEST_WITH_INVALID_START_TIME = """
-            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"123","capacity":12}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","room":"Studio 2","startTime":"123","capacity":12}
             """;
     private static final String REQUEST_WITH_INVALID_CAPACITY = """
-            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":0}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","room":"Studio 2","startTime":"2027-01-16T09:00","capacity":0}
             """;
     private static final String REQUEST_WITH_MALFORMED_JSON = """
             {"classTypeId"
@@ -102,10 +112,48 @@ class GymClassControllerTest {
     }
 
     @Test
-    void whenCreateGymClassWithEmptyName_thenReturns400InvalidRequest() throws Exception {
+    void whenCreateGymClassWithEmptyClassTypeId_thenReturns400InvalidRequest() throws Exception {
         mockMvc.perform(post("/classes")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(REQUEST_WITH_EMPTY_NAME))
+                        .content(REQUEST_WITH_EMPTY_CLASS_TYPE_ID))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenCreateGymClassWithInvalidClassTypeId_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(post("/classes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(REQUEST_WITH_INVALID_CLASS_TYPE_ID))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenCreateGymClassWithUnknownClassType_thenReturns404ClassTypeNotFound() throws Exception {
+        when(gymClassService.createGymClass(any())).thenThrow(GymClassTypeNotFoundException.class);
+
+        mockMvc.perform(post("/classes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_REQUEST))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("CLASS_TYPE_NOT_FOUND"));
+    }
+
+    @Test
+    void whenCreateGymClassWithEmptyCoach_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(post("/classes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(REQUEST_WITH_EMPTY_COACH))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenCreateGymClassWithEmptyRoom_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(post("/classes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(REQUEST_WITH_EMPTY_ROOM))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
     }

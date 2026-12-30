@@ -4,6 +4,7 @@ import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.CreateGymClassRequest;
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.InvalidGymClassTypeIdException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,9 @@ class GymClassAssemblerTest {
     private static final int CAPACITY = 12;
     private static final CreateGymClassRequest REQUEST = new CreateGymClassRequest(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY);
     private static final String INVALID_START_TIME = "123";
+    private static final String INVALID_CLASS_TYPE_ID = "1234";
     private static final CreateGymClassRequest REQUEST_WITH_INVALID_START_TIME = new CreateGymClassRequest(CLASS_TYPE_ID, COACH, ROOM, INVALID_START_TIME, CAPACITY);
+    private static final CreateGymClassRequest REQUEST_WITH_INVALID_CLASS_TYPE_ID = new CreateGymClassRequest(INVALID_CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY);
 
     private GymClassAssembler gymClassAssembler;
 
@@ -47,5 +50,10 @@ class GymClassAssemblerTest {
     @Test
     void whenConvertRequestWithInvalidStartTime_thenThrowsInvalidStartTimeException() {
         assertThrows(InvalidStartTimeException.class, () -> gymClassAssembler.toCommand(REQUEST_WITH_INVALID_START_TIME));
+    }
+
+    @Test
+    void whenConvertRequestWithInvalidClassTypeId_thenThrowsInvalidGymClassTypeIdException() {
+        assertThrows(InvalidGymClassTypeIdException.class, () -> gymClassAssembler.toCommand(REQUEST_WITH_INVALID_CLASS_TYPE_ID));
     }
 }
