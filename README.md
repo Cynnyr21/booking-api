@@ -110,7 +110,12 @@ Response:
 ```json
 {
   "id": "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d",
-  "classTypeId": "3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70",
+  "classType": {
+    "id": "3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70",
+    "name": "Yoga",
+    "level": "BEGINNER",
+    "durationMinutes": 60
+  },
   "coach": "Sarah",
   "room": "Studio 2",
   "startTime": "2027-01-15T09:00",
