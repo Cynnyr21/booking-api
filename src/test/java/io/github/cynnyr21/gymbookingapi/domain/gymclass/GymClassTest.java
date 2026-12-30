@@ -1,5 +1,6 @@
 package io.github.cynnyr21.gymbookingapi.domain.gymclass;
 
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GymClassTest {
 
-    private static final String NAME = "Morning Yoga";
+    private static final GymClassTypeId CLASS_TYPE_ID = GymClassTypeId.fromString("3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70");
     private static final String COACH = "Sarah";
+    private static final String ROOM = "Studio 2";
     private static final LocalDateTime START_TIME_IN_THE_FUTURE = LocalDateTime.of(2026, 12, 14, 8, 0);
     private static final LocalDateTime AFTER_START_TIME = START_TIME_IN_THE_FUTURE.plusDays(1);
     private static final Capacity CAPACITY = new Capacity(10);
@@ -31,17 +33,17 @@ class GymClassTest {
 
     @BeforeEach
     void setUp() {
-        gymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
+        gymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME_IN_THE_FUTURE, CAPACITY, NOW);
     }
 
     @Test
     void whenCreateWithStartTimeInThePast_thenThrowsClassInThePastException() {
-        assertThrows(ClassInThePastException.class, () -> GymClass.create(NAME, COACH, START_TIME_IN_THE_PAST, CAPACITY, NOW));
+        assertThrows(ClassInThePastException.class, () -> GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME_IN_THE_PAST, CAPACITY, NOW));
     }
 
     @Test
     void whenCreateWithValidStartTime_thenIsCreated() {
-        assertDoesNotThrow(() -> GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY, NOW));
+        assertDoesNotThrow(() -> GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME_IN_THE_FUTURE, CAPACITY, NOW));
     }
 
     @Test
@@ -89,7 +91,7 @@ class GymClassTest {
 
     @Test
     void whenNoSpotsLeftAndMemberBooks_thenThrowsClassFullException() {
-        GymClass singleSpotGymClass = GymClass.create(NAME, COACH, START_TIME_IN_THE_FUTURE, CAPACITY_OF_ONE, NOW);
+        GymClass singleSpotGymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME_IN_THE_FUTURE, CAPACITY_OF_ONE, NOW);
         singleSpotGymClass.book(EMAIL, NOW);
 
         assertThrows(ClassFullException.class, () -> singleSpotGymClass.book(ANOTHER_EMAIL, NOW));

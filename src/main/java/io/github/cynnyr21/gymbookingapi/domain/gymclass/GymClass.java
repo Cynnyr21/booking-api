@@ -1,5 +1,6 @@
 package io.github.cynnyr21.gymbookingapi.domain.gymclass;
 
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 
 import java.time.LocalDateTime;
@@ -8,59 +9,33 @@ import java.util.List;
 
 public class GymClass {
     private final GymClassId id;
-    private final String name;
+    private final GymClassTypeId classTypeId;
     private final String coach;
+    private final String room;
     private final LocalDateTime startTime;
     private final Capacity capacity;
     private final List<Email> members = new ArrayList<>();
 
-    private GymClass(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity) {
+    private GymClass(GymClassId id, GymClassTypeId classTypeId, String coach, String room, LocalDateTime startTime, Capacity capacity) {
         this.id = id;
-        this.name = name;
+        this.classTypeId = classTypeId;
         this.coach = coach;
+        this.room = room;
         this.startTime = startTime;
         this.capacity = capacity;
     }
 
-    public static GymClass create(String name, String coach, LocalDateTime startTime, Capacity capacity, LocalDateTime now) {
+    public static GymClass create(GymClassTypeId classTypeId, String coach, String room, LocalDateTime startTime, Capacity capacity, LocalDateTime now) {
         if (startTime.isBefore(now)) {
             throw new ClassInThePastException();
         }
-        return new GymClass(GymClassId.generate(), name, coach, startTime, capacity);
+        return new GymClass(GymClassId.generate(), classTypeId, coach, room, startTime, capacity);
     }
 
-    public static GymClass restore(GymClassId id, String name, String coach, LocalDateTime startTime, Capacity capacity, List<Email> members) {
-        GymClass gymClass = new GymClass(id, name, coach, startTime, capacity);
+    public static GymClass restore(GymClassId id, GymClassTypeId classTypeId, String coach, String room, LocalDateTime startTime, Capacity capacity, List<Email> members) {
+        GymClass gymClass = new GymClass(id, classTypeId, coach, room, startTime, capacity);
         gymClass.members.addAll(members);
         return gymClass;
-    }
-
-    public GymClassId getId() {
-        return id;
-    }
-
-    public int spotsLeft() {
-        return capacity.value() - members.size();
-    }
-
-    public LocalDateTime getStartTime() {
-        return startTime;
-    }
-
-    public String getCoach() {
-        return coach;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Capacity getCapacity() {
-        return capacity;
-    }
-
-    public List<Email> getMembers() {
-        return List.copyOf(members);
     }
 
     public boolean hasStarted(LocalDateTime now) {
@@ -82,5 +57,37 @@ public class GymClass {
 
     public void cancel(Email email) {
         members.remove(email);
+    }
+
+    public GymClassId getId() {
+        return id;
+    }
+
+    public GymClassTypeId getClassTypeId() {
+        return classTypeId;
+    }
+
+    public String getCoach() {
+        return coach;
+    }
+
+    public String getRoom() {
+        return room;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public Capacity getCapacity() {
+        return capacity;
+    }
+
+    public List<Email> getMembers() {
+        return List.copyOf(members);
+    }
+
+    public int spotsLeft() {
+        return capacity.value() - members.size();
     }
 }

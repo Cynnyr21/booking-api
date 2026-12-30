@@ -7,6 +7,7 @@ import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassAlreadyStartedException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassFullException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.ClassInThePastException;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
@@ -41,21 +42,23 @@ class GymClassControllerTest {
     private static final String VALID_UUID = "7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d";
     private static final GymClassId ID = GymClassId.fromString(VALID_UUID);
     private static final String VALID_REQUEST = """
-            {"name":"Morning Yoga","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
             """;
     private static final String REQUEST_WITH_EMPTY_NAME = """
-            {"name":"","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
+            {"classTypeId":"","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":12}
             """;
     private static final String REQUEST_WITH_INVALID_START_TIME = """
-            {"name":"Morning Yoga","coach":"Sarah","startTime":"123","capacity":12}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"123","capacity":12}
             """;
     private static final String REQUEST_WITH_INVALID_CAPACITY = """
-            {"name":"Morning Yoga","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":0}
+            {"classTypeId":"3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70","coach":"Sarah","startTime":"2027-01-16T09:00","capacity":0}
             """;
     private static final String REQUEST_WITH_MALFORMED_JSON = """
-            {"name"
+            {"classTypeId"
             """;
-    private static final String NAME = "Morning Yoga";
+    private static final String CLASS_TYPE_UUID = "3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70";
+    private static final GymClassTypeId CLASS_TYPE_ID = GymClassTypeId.fromString(CLASS_TYPE_UUID);
+    private static final String ROOM = "Studio 2";
     private static final String COACH = "Sarah";
     private static final LocalDateTime START_TIME = LocalDateTime.of(2027, 1, 16, 9, 0);
     private static final int EXPECTED_SPOTS_LEFT = 12;
@@ -83,7 +86,7 @@ class GymClassControllerTest {
 
     @BeforeEach
     void setUp() {
-        gymClass = GymClass.create(NAME, COACH, START_TIME, CAPACITY, NOW);
+        gymClass = GymClass.create(CLASS_TYPE_ID, COACH, ROOM, START_TIME, CAPACITY, NOW);
     }
 
     @Test
@@ -152,8 +155,9 @@ class GymClassControllerTest {
         mockMvc.perform(get("/classes/" + gymClass.getId().asString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(gymClass.getId().asString()))
-                .andExpect(jsonPath("$.name").value(NAME))
+                .andExpect(jsonPath("$.classTypeId").value(CLASS_TYPE_UUID))
                 .andExpect(jsonPath("$.coach").value(COACH))
+                .andExpect(jsonPath("$.room").value(ROOM))
                 .andExpect(jsonPath("$.startTime").value(EXPECTED_START_TIME))
                 .andExpect(jsonPath("$.capacity").value(CAPACITY.value()))
                 .andExpect(jsonPath("$.spotsLeft").value(EXPECTED_SPOTS_LEFT))
@@ -178,21 +182,21 @@ class GymClassControllerTest {
 
     @Test
     void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
-        String laterClassName = "Evening Boxing";
         GymClass laterGymClass = GymClass.create(
-                laterClassName, "Marc", LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
+                CLASS_TYPE_ID, "Marc", ROOM, LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
         when(gymClassService.getUpcomingClasses()).thenReturn(List.of(gymClass, laterGymClass));
 
         mockMvc.perform(get("/classes"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(gymClass.getId().asString()))
-                .andExpect(jsonPath("$[0].name").value(NAME))
+                .andExpect(jsonPath("$[0].classTypeId").value(CLASS_TYPE_UUID))
                 .andExpect(jsonPath("$[0].coach").value(COACH))
+                .andExpect(jsonPath("$[0].room").value(ROOM))
                 .andExpect(jsonPath("$[0].startTime").value(EXPECTED_START_TIME))
                 .andExpect(jsonPath("$[0].capacity").value(CAPACITY.value()))
                 .andExpect(jsonPath("$[0].spotsLeft").value(EXPECTED_SPOTS_LEFT))
-                .andExpect(jsonPath("$[1].name").value(laterClassName))
+                .andExpect(jsonPath("$[1].id").value(laterGymClass.getId().asString()))
                 .andExpect(jsonPath("$[0].members").doesNotExist());
     }
 

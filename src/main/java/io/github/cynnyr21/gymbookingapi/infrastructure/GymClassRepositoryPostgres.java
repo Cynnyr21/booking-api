@@ -1,6 +1,7 @@
 package io.github.cynnyr21.gymbookingapi.infrastructure;
 
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
@@ -22,8 +23,9 @@ public class GymClassRepositoryPostgres implements GymClassRepository {
     public void save(GymClass gymClass) {
         List<String> members = gymClass.getMembers().stream().map(Email::value).toList();
         GymClassEntity gymClassEntity = new GymClassEntity(gymClass.getId().value(),
-                gymClass.getName(),
+                gymClass.getClassTypeId().value(),
                 gymClass.getCoach(),
+                gymClass.getRoom(),
                 gymClass.getStartTime(),
                 gymClass.getCapacity().value(),
                 members);
@@ -43,8 +45,9 @@ public class GymClassRepositoryPostgres implements GymClassRepository {
 
     private GymClass toGymClass(GymClassEntity gymClassEntity) {
         GymClassId gymClassId = new GymClassId(gymClassEntity.getId());
+        GymClassTypeId gymClassTypeId = new GymClassTypeId(gymClassEntity.getClassTypeId());
         Capacity capacity = new Capacity(gymClassEntity.getCapacity());
         List<Email> members = gymClassEntity.getMembers().stream().map(Email::new).toList();
-        return GymClass.restore(gymClassId, gymClassEntity.getName(), gymClassEntity.getCoach(), gymClassEntity.getStartTime(), capacity, members);
+        return GymClass.restore(gymClassId, gymClassTypeId, gymClassEntity.getCoach(), gymClassEntity.getRoom(), gymClassEntity.getStartTime(), capacity, members);
     }
 }
