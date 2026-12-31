@@ -105,6 +105,14 @@ Response:
 curl -i http://localhost:8080/classes/7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d
 ```
 
+### Filter upcoming classes
+
+```bash
+curl -i "http://localhost:8080/classes?classTypeId=3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70&coach=sarah&date=2027-01-15"
+```
+
+All filters are optional and can be combined. The coach filter ignores case, and an empty value means no filter.
+
 Response:
 
 ```json
@@ -155,7 +163,7 @@ Every error returns the same format:
 - [x] List class types
 - [x] Get a class type
 - [x] Link classes to a class type, with a room
-- [ ] Filter upcoming classes
+- [x] Filter upcoming classes
 
 ## License
 
