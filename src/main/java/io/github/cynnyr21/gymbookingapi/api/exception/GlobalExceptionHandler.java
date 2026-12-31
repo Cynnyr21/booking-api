@@ -25,6 +25,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({InvalidCapacityException.class,
             InvalidGymClassIdException.class,
             InvalidStartTimeException.class,
+            InvalidDateException.class,
             InvalidEmailException.class,
             InvalidLevelException.class,
             InvalidDurationException.class,

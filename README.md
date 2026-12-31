@@ -82,8 +82,8 @@ http://localhost:8080/swagger-ui.html
 | `POST` | `/classes/{classId}/bookings` | Book a spot | `201 Created` |
 | `DELETE` | `/classes/{classId}/bookings/{email}` | Cancel a booking | `204 No Content` |
 | `POST` | `/class-types` | Create a class type | `201 Created` + `Location` header |
-| GET|/class-types| List all class types |200 OK |
-| GET|/class-types/{classTypeId}| Get one class type |200 OK |
+| `GET` | `/class-types` | List all class types | `200 OK` |
+| `GET` | `/class-types/{classTypeId}` | Get one class type | `200 OK` |
 
 ### Create a class
 
@@ -104,6 +104,14 @@ Response:
 ```bash
 curl -i http://localhost:8080/classes/7f3c2a10-1b4e-4c8a-9a2d-5e6f7a8b9c0d
 ```
+
+### Filter upcoming classes
+
+```bash
+curl -i "http://localhost:8080/classes?classTypeId=3f2b8c1e-7a4d-4e9b-9c6a-2d5f8e1b4a70&coach=sarah&date=2027-01-15"
+```
+
+All filters are optional and can be combined. The coach filter ignores case, and an empty value means no filter.
 
 Response:
 
@@ -141,7 +149,7 @@ Every error returns the same format:
 | Member already booked this class | `409` | `ALREADY_BOOKED` |
 | No spots left | `409` | `CLASS_FULL` |
 | Class already started | `409` | `CLASS_ALREADY_STARTED` |
-| Class type does not exist | 404|CLASS_TYPE_NOT_FOUND |
+| Class type does not exist | `404` | `CLASS_TYPE_NOT_FOUND` |
 
 ## Roadmap
 
@@ -155,7 +163,7 @@ Every error returns the same format:
 - [x] List class types
 - [x] Get a class type
 - [x] Link classes to a class type, with a room
-- [ ] Filter upcoming classes
+- [x] Filter upcoming classes
 
 ## License
 

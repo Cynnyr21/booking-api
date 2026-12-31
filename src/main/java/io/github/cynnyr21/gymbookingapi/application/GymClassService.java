@@ -44,7 +44,7 @@ public class GymClassService {
         return new GymClassDetails(gymClass, gymClassType);
     }
 
-    public List<GymClassDetails> getUpcomingClasses() {
+    public List<GymClassDetails> getUpcomingClasses(GymClassFilter filter) {
         LocalDateTime now = LocalDateTime.now(clock);
         List<GymClass> allGymClasses = gymClassRepository.findAll();
         Map<GymClassTypeId, GymClassType> gymClassTypesById = gymClassTypeRepository.findAll().stream()
@@ -52,6 +52,7 @@ public class GymClassService {
 
         return allGymClasses.stream()
                 .filter(gymClass -> !gymClass.hasStarted(now))
+                .filter(filter::matches)
                 .sorted(Comparator.comparing(GymClass::getStartTime))
                 .map(gymClass -> new GymClassDetails(gymClass, gymClassTypesById.get(gymClass.getClassTypeId())))
                 .toList();
