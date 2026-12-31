@@ -2,6 +2,7 @@ package io.github.cynnyr21.gymbookingapi.api;
 
 import io.github.cynnyr21.gymbookingapi.api.assembler.GymClassAssembler;
 import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
+import io.github.cynnyr21.gymbookingapi.application.GymClassFilter;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.AlreadyBookedException;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
@@ -244,7 +245,7 @@ class GymClassControllerTest {
     void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
         GymClass laterGymClass = GymClass.create(
                 CLASS_TYPE_ID, "Marc", ROOM, LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
-        when(gymClassService.getUpcomingClasses()).thenReturn(List.of(
+        when(gymClassService.getUpcomingClasses(new GymClassFilter(null, null, null))).thenReturn(List.of(
                 new GymClassDetails(gymClass, gymClassType),
                 new GymClassDetails(laterGymClass, gymClassType)));
 

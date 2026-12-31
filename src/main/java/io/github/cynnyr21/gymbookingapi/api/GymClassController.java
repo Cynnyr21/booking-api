@@ -8,6 +8,7 @@ import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassSummaryResponse;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
+import io.github.cynnyr21.gymbookingapi.application.GymClassFilter;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
@@ -57,7 +58,7 @@ public class GymClassController {
 
     @GetMapping
     public ResponseEntity<List<GymClassSummaryResponse>> getUpcomingGymClasses() {
-        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses();
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses(new GymClassFilter(null, null, null));
         List<GymClassSummaryResponse> responses = gymClassAssembler.toGymClassSummaryResponses(upcomingClasses);
         return ResponseEntity.ok(responses);
     }
