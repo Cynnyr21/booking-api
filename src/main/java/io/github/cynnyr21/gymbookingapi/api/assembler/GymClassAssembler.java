@@ -6,17 +6,21 @@ import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.CreateGymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassSummaryResponse;
 import io.github.cynnyr21.gymbookingapi.api.dto.gymclass.GymClassTypeSummaryResponse;
+import io.github.cynnyr21.gymbookingapi.api.exception.InvalidDateException;
 import io.github.cynnyr21.gymbookingapi.api.exception.InvalidStartTimeException;
 import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
+import io.github.cynnyr21.gymbookingapi.application.GymClassFilter;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.Capacity;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassType;
 import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -93,6 +97,32 @@ public class GymClassAssembler {
         return emails;
     }
 
+    public Email toEmail(String email) {
+        return new Email(email);
+    }
+
+    public GymClassFilter toGymClassFilter(String classTypeId, String coach, String date) {
+        return new GymClassFilter(parseClassTypeIdFilter(classTypeId), parseCoachFilter(coach), parseDateFilter(date));
+    }
+
+    private String parseCoachFilter(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value;
+    }
+
+    private LocalDate parseDateFilter(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return  LocalDate.parse(value);
+        } catch (DateTimeParseException exception) {
+            throw new InvalidDateException(value);
+        }
+    }
+
     private LocalDateTime parseStartTime(String value) {
         try {
             return LocalDateTime.parse(value);
@@ -101,7 +131,7 @@ public class GymClassAssembler {
         }
     }
 
-    public Email toEmail(String email) {
-        return new Email(email);
+    private GymClassTypeId parseClassTypeIdFilter(String value) {
+        return value == null ? null : GymClassTypeId.fromString(value);
     }
 }

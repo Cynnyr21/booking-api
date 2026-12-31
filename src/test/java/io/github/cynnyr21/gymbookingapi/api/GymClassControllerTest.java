@@ -93,6 +93,9 @@ class GymClassControllerTest {
     private static final String CLASS_TYPE_DESCRIPTION = "A gentle class to improve flexibility.";
     private static final int CLASS_TYPE_DURATION_MINUTES = 60;
     private static final String LEVEL = "BEGINNER";
+    private static final String DATE_PARAM = "2027-01-16";
+    private static final String INVALID_DATE_PARAM = "abc";
+    private static final GymClassFilter NO_FILTER = new GymClassFilter(null, null, null);
 
     @Autowired
     private MockMvc mockMvc;
@@ -245,7 +248,7 @@ class GymClassControllerTest {
     void whenGetUpcomingGymClasses_thenReturns200AndGymClassSummaryResponses() throws Exception {
         GymClass laterGymClass = GymClass.create(
                 CLASS_TYPE_ID, "Marc", ROOM, LocalDateTime.of(2027, 1, 16, 18, 0), new Capacity(8), NOW);
-        when(gymClassService.getUpcomingClasses(new GymClassFilter(null, null, null))).thenReturn(List.of(
+        when(gymClassService.getUpcomingClasses(NO_FILTER)).thenReturn(List.of(
                 new GymClassDetails(gymClass, gymClassType),
                 new GymClassDetails(laterGymClass, gymClassType)));
 
@@ -261,6 +264,42 @@ class GymClassControllerTest {
                 .andExpect(jsonPath("$[0].spotsLeft").value(EXPECTED_SPOTS_LEFT))
                 .andExpect(jsonPath("$[1].id").value(laterGymClass.getId().asString()))
                 .andExpect(jsonPath("$[0].members").doesNotExist());
+    }
+
+    @Test
+    void whenGetUpcomingGymClassesWithFilters_thenReturns200AndPassesFiltersToService() throws Exception {
+        mockMvc.perform(get("/classes")
+                .param("classTypeId", CLASS_TYPE_UUID)
+                .param("coach", COACH)
+                .param("date", DATE_PARAM))
+                .andExpect(status().isOk());
+
+        verify(gymClassService).getUpcomingClasses(new GymClassFilter(CLASS_TYPE_ID, COACH, START_TIME.toLocalDate()));
+    }
+
+    @Test
+    void whenGetUpcomingGymClassesWithInvalidDate_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(get("/classes")
+                .param("date", INVALID_DATE_PARAM))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenGetUpcomingGymClassesWithInvalidClassTypeId_thenReturns400InvalidRequest() throws Exception {
+        mockMvc.perform(get("/classes")
+                .param("classTypeId", INVALID_ID))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void whenGetUpcomingGymClassesWithEmptyCoach_thenReturns200AndPassesNoCoachFilter() throws Exception {
+        mockMvc.perform(get("/classes")
+                .param("coach", ""))
+                .andExpect(status().isOk());
+
+        verify(gymClassService).getUpcomingClasses(NO_FILTER);
     }
 
     @Test

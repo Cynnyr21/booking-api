@@ -10,6 +10,7 @@ import io.github.cynnyr21.gymbookingapi.application.CreateGymClassCommand;
 import io.github.cynnyr21.gymbookingapi.application.GymClassDetails;
 import io.github.cynnyr21.gymbookingapi.application.GymClassFilter;
 import io.github.cynnyr21.gymbookingapi.application.GymClassService;
+import io.github.cynnyr21.gymbookingapi.domain.gymclasstype.GymClassTypeId;
 import io.github.cynnyr21.gymbookingapi.domain.shared.Email;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClass;
 import io.github.cynnyr21.gymbookingapi.domain.gymclass.GymClassId;
@@ -22,9 +23,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -57,8 +60,13 @@ public class GymClassController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GymClassSummaryResponse>> getUpcomingGymClasses() {
-        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses(new GymClassFilter(null, null, null));
+    public ResponseEntity<List<GymClassSummaryResponse>> getUpcomingGymClasses(
+            @RequestParam(required = false) String classTypeId,
+            @RequestParam(required = false) String coach,
+            @RequestParam(required = false) String date) {
+        GymClassFilter gymClassFilter = gymClassAssembler.toGymClassFilter(classTypeId, coach, date);
+
+        List<GymClassDetails> upcomingClasses = gymClassService.getUpcomingClasses(gymClassFilter);
         List<GymClassSummaryResponse> responses = gymClassAssembler.toGymClassSummaryResponses(upcomingClasses);
         return ResponseEntity.ok(responses);
     }
